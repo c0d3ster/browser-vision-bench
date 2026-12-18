@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>browser-vision-bench</title>
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Browser vision bench</h1>
+        <p>Repeats the RF-DETR browser test from <a href="https://github.com/roboflow/rf-detr/issues/1024" target="_blank" rel="noreferrer">rf-detr #1024</a> on this machine.</p>
+      </header>
+      <section class="machine" aria-live="polite">
+        <div><span>GPU used</span><strong id="gpu">Shown after the first run</strong></div>
+        <label><span>Machine name</span><input id="machine" type="text" placeholder="ROG Flow X16, RTX 4060" autocomplete="off" /></label>
+      </section>
+      <p id="warning" class="warning" role="alert" hidden></p>
+      <section class="controls">
+        <fieldset id="models"><legend>Models</legend></fieldset>
+        <fieldset id="precisions"><legend>Precision</legend></fieldset>
+        <fieldset>
+          <legend>Tests</legend>
+          <label><input type="checkbox" id="speed" checked /> Speed</label>
+          <label><input type="checkbox" id="accuracy" checked /> Accuracy, 500 images</label>
+          <label><input type="checkbox" id="cpu" /> Also on the CPU (slow)</label>
+        </fieldset>
+        <div class="actions">
+          <button id="quick" type="button">Quick check</button>
+          <button id="run" type="button" class="primary">Run</button>
+          <button id="stop" type="button" hidden>Stop</button>
+        </div>
+      </section>
+      <section id="progress" class="progress" hidden>
+        <p id="status" aria-live="polite"></p>
+        <progress id="bar" max="1" value="0"></progress>
+      </section>
+      <section class="results">
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr><th>Model</th><th>Speed here</th><th>Published, base M3</th><th>Slowest 5%</th><th>Model only</th><th>Accuracy here</th><th>Published</th><th>Match</th></tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <p class="note">Speed is the median time from decoded photo to finished boxes. Accuracy is COCO mAP@50:95, and it should match the published number on any machine. Speed should not.</p>
+        <div class="actions">
+          <button id="copy" type="button" disabled>Copy as Markdown</button>
+          <button id="download" type="button" disabled>Download JSON</button>
+        </div>
+      </section>
+      <section id="preview" class="preview" hidden>
+        <h2>What the model saw</h2>
+        <canvas id="canvas"></canvas>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

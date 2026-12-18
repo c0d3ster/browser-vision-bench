@@ -1,0 +1,24 @@
+{
+  "name": "browser-vision-bench",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Speed and accuracy of vision models in the browser, measured on your own GPU",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "start": "vite --open",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "onnxruntime-web": "1.31.1"
+  },
+  "devDependencies": {
+    "@webgpu/types": "0.1.74",
+    "typescript": "7.1.2",
+    "vite": "8.4.4",
+    "vitest": "5.1.2"
+  }
+}
