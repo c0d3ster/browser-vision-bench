@@ -51,6 +51,26 @@ Windows can give Chrome the built-in Intel graphics. If **GPU used** does not sa
 
 Differences from the published test: it ran in headless Chrome 157 with RF-DETR's development version, and this page runs in your normal Chrome with rfdetr 1.13.2.
 
+## Results
+
+Speed is the median time from a decoded 720x1280 photo to finished boxes. The reference column is the published base M3 MacBook Air (8-core GPU, headless Chrome 157) from [rf-detr #1024](https://github.com/roboflow/rf-detr/issues/1024). Every run below matched the published accuracy within 0.3 mAP.
+
+| Machine | GPU | Browser | Model | Speed | Base M3 | 95th percentile | Model only | mAP@50:95 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| [MacBook Pro 16" M2 Max](results/2026-12-19-m2-max-38c-chrome159.json) | 38-core | Chrome 159 | Nano, FP16 | 20.8 ms | 39 ms | 24.1 ms | 19.2 ms | 51.99 |
+| | | | Nano, FP32 | 21.5 ms | 52 ms | 23.0 ms | 19.9 ms | 52.13 |
+| | | | Small, FP16 | 27.9 ms | 67 ms | 28.8 ms | 25.2 ms | 56.40 |
+| | | | Small, FP32 | 35.5 ms | 93 ms | 37.7 ms | 32.7 ms | 56.52 |
+| | | | Medium, FP16 | 33.9 ms | 85 ms | 36.7 ms | 30.5 ms | 58.42 |
+| | | | Medium, FP32 | 44.4 ms | 120 ms | 47.0 ms | 41.0 ms | 58.44 |
+
+### Adding your results
+
+1. Run the full test as described above and press **Download JSON**.
+2. Save the file in `results/` as `<date>-<machine>-<browser>.json`, for example `2026-12-19-m2-max-38c-chrome159.json`.
+3. Add a `hardware` block at the top with what the browser cannot see: the exact machine, GPU core count or GPU model, memory, OS, browser version, and whether it was plugged in. Leave the measured values as they are.
+4. Add your rows to the table above, linking the machine name to your file, and open a pull request. Only results whose accuracy matches are accepted.
+
 ## Development
 
 ```sh
