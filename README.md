@@ -19,16 +19,19 @@ python scripts/setup.py
 npm start
 ```
 
-Mac:
+Mac (Apple Silicon), with [uv](https://docs.astral.sh/uv/getting-started/installation/):
 
 ```sh
 npm install
-python3 -m venv .venv
+uv venv --managed-python --python 3.12 .venv
 source .venv/bin/activate
-pip install -r scripts/requirements.txt
+python -c "import platform; print(platform.machine())"   # must print arm64
+uv pip install -r scripts/requirements.txt
 python scripts/setup.py
 npm start
 ```
+
+`--managed-python` makes uv use its own native Python. Without it, uv or `python3 -m venv` can pick an Intel (x86_64) Python, such as an Intel Homebrew in `/usr/local` carried over by Migration Assistant. That runs under Rosetta, pip can then only find PyTorch 2.2.2 (the last Intel macOS build), and `setup.py` fails with `AttributeError: module 'torch.serialization' has no attribute 'safe_globals'` ([rf-detr #1888](https://github.com/roboflow/rf-detr/issues/1888)). If the check prints `x86_64`, delete `.venv` and recreate it as shown.
 
 `setup.py` downloads Roboflow's official weights, exports them to ONNX, and fetches COCO's annotations and 500 of its images. It skips anything that is already there, so it is safe to run again. `--skip-coco` sets up speed only.
 
