@@ -63,37 +63,14 @@ def export_source(name: str, work: Path) -> Path:
     return Path(YOLO(work / f'{name}.pt').export(format='onnx', imgsz=640, opset=17, nms=False))
 
 
-def drop_old_types(path: str) -> None:
-    """Remove the FP32 types the FP16 cast leaves behind around YOLO26's resizes, which stop the file from loading."""
+def save_fp16(source: Path, target: Path) -> None:
+    """Write an FP16 copy that still takes and returns FP32."""
     import onnx
+    from onnxruntime.transformers import float16
 
-    model = onnx.load(path)
-    del model.graph.value_info[:]
-    onnx.save(model, path)
-
-
-def average_in_fp32(path: str) -> None:
-    """Run Sparrow's averages in FP32. Some cover 256,000 values, and their sum is too big for FP16 on a GPU, so the model finds nobody."""
-    import onnx
-    from onnx import TensorProto, helper
-
-    model = onnx.load(path)
-    nodes = []
-    for node in model.graph.node:
-        if node.op_type != 'ReduceMean':
-            nodes.append(node)
-            continue
-        source, result = node.input[0], node.output[0]
-        node.input[0], node.output[0] = f'{result}_in32', f'{result}_out32'
-        nodes += [
-            helper.make_node('Cast', [source], [f'{result}_in32'], f'{node.name}_in32', to=TensorProto.FLOAT),
-            node,
-            helper.make_node('Cast', [f'{result}_out32'], [result], f'{node.name}_out16', to=TensorProto.FLOAT16),
-        ]
-    del model.graph.node[:]
-    model.graph.node.extend(nodes)
-    del model.graph.value_info[:]
-    onnx.save(model, path)
+    # Sparrow averages 256,000 values at once. That sum is too big for FP16 on a GPU, and the model then finds nobody.
+    blocked = [*float16.DEFAULT_OP_BLOCK_LIST, 'ReduceMean']
+    onnx.save(float16.convert_float_to_float16(onnx.load(source), keep_io_types=True, op_block_list=blocked), target)
 
 
 def export_model(name: str) -> None:
@@ -108,19 +85,11 @@ def export_model(name: str) -> None:
     if all(path.exists() for path in targets.values()):
         print(f'{name}: already exported')
         return
-    # Private helper, and the only FP16 route in rfdetr 1.13.2. See rf-detr issue #1024.
-    from rfdetr.export._tensorrt.exporter import _cast_onnx_to_fp16
-
     work = CACHE_DIR / f'export-{name}'
     shutil.rmtree(work, ignore_errors=True)
     source = export_source(name, work)
-    fp16 = _cast_onnx_to_fp16(str(source))
-    if name in YOLO_MODELS:
-        drop_old_types(fp16)
-    if name in SPARROW_MODELS:
-        average_in_fp32(fp16)
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
-    shutil.move(fp16, targets['fp16'])
+    save_fp16(source, targets['fp16'])
     shutil.move(str(source), targets['fp32'])
     shutil.rmtree(work)
     print(f'{name}: exported')
