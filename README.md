@@ -151,7 +151,7 @@ Photo test, RF-DETR boxes. Speed is the median time from a decoded 720x1280 phot
 
 ### Adding your results
 
-1. Run the full test as described above and press **Save to results folder**. It writes `results/<date>-<machine>-<browser>-<test>.json`, for example `2026-12-21-rog-flow-x16-chrome159-video-test.json`.
+1. Run the full test as described above and press **Save to results folder**. It writes `results/<date>-<machine>-<browser>-<test>.json`, for example `2026-12-21-rog-flow-x16-chrome159-photo-test.json`. The video test runs one precision at a time, so its files end in `-video-test-fp16` or `-video-test-fp32`. Save each run before starting the next.
 2. Photo test files from before the video test have no `-photo-test` ending. Both kinds are fine.
 3. Add a `hardware` block at the top with what the browser cannot see: the exact machine, GPU core count or GPU model, memory, OS, browser version, and whether it was plugged in. Leave the measured values as they are.
 4. Add your rows to the table above, linking the machine name to your file, and open a pull request. Only results whose accuracy matches are accepted.

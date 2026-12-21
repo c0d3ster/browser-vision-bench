@@ -167,7 +167,7 @@ PRECISIONS.forEach((precision) => addChoice(ui.precisions, precision, precision.
 ui.run.addEventListener('click', () => void run(PUBLISHED_SETTINGS, ui.accuracy.checked))
 ui.quick.addEventListener('click', () => void run(QUICK_SETTINGS, false))
 ui.stop.addEventListener('click', () => running?.abort())
-connectExport('photo-test', () => ({ machine: machine.value.trim(), markdown: toMarkdown(currentReport()), json: toJson(currentReport()) }))
+connectExport(() => ({ machine: machine.value.trim(), test: 'photo-test', markdown: toMarkdown(currentReport()), json: toJson(currentReport()) }))
 document.addEventListener('visibilitychange', () => {
   if (running && document.hidden) report.wasHidden = true
 })
