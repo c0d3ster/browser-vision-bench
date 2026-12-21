@@ -6,7 +6,7 @@ Measures how fast and how accurately vision models find people in the browser, o
 | --- | --- | --- |
 | **Photo test** | How fast is the model itself? | Finished boxes or outlines |
 | **Video test** | How long does it take in a real page, with the GPU free or busy? | The result on screen |
-| **Live preview** | How does it feel on my own camera? | Nothing is scored or saved |
+| **Live preview** | How does it feel on my own camera? | Nothing is scored, only your blind test answers can be saved |
 
 The photo test's RF-DETR box rows repeat the test posted on [rf-detr #1024](https://github.com/roboflow/rf-detr/issues/1024).
 
@@ -131,7 +131,7 @@ Limits:
 - A page cannot see the moment light leaves the monitor. Lag stops at the start of the next screen update, and leaves out the camera's and monitor's own delay.
 - Frames go through normal memory on their way to the model, which is how most apps do it. Keeping them on the GPU could be faster.
 - The close up clips are few: two 10 second webcam clips of the same person, who barely moves, and two 3 second DAVIS clips. One of those has two people in it. Every model but RF-DETR Seg Nano keeps the cutoff found on a street clip.
-- RF-DETR Seg Nano's cutoff is now 0.3. The results below used 0.55, so new runs of it are not comparable with them. The live preview has a slider to try others.
+- RF-DETR Seg Nano's cutoff is now 0.3. The full video test results below used 0.55, so they are not comparable with [the runs at 0.3](#close-up-clips-and-the-03-cutoff). The live preview has a slider to try others.
 - MOTS20 shows people walking in daylight, not dancing in the dark. That is what the DanceTrack clips and your own videos are for.
 
 ## Results
@@ -262,6 +262,41 @@ Outlines, scored on MOTS20:
 | Sparrow Seg, FP32 | 83.3 | 158 ms, 0% | 160 ms, 0% | 167 ms, 0% | 192 ms, 0% |
 | MediaPipe Selfie | 53.3 | 24.9 ms, 98% | 24.9 ms, 96% | 24.9 ms, 99% | 24.9 ms, 97% |
 
+#### Close up clips and the 0.3 cutoff
+
+RF-DETR Seg Nano, FP16, with the GPU free and the screen at 120 Hz. One run each.
+
+| Clips | Machine | Accuracy | Live score | People found | Total lag | Could do |
+| --- | --- | --- | --- | --- | --- | --- |
+| Close up | [MacBook Pro 16" M2 Max](results/2026-12-21-macbook-pro-16-m2-max-cutoff-0-3-chrome159-close-up-test-fp16.json) | 92.7 | 78.6 | 100% | 50 ms | 31/s |
+| Close up | [ROG Flow X16](results/2026-12-21-rog-flow-x16-rtx-4070-laptop-1-external-cutoff-0-3-chrome159-close-up-test-fp16.json) | 92.4 | 77.9 | 100% | 83 ms | 23/s |
+| Street | [MacBook Pro 16" M2 Max](results/2026-12-21-macbook-pro-16-m2-max-cutoff-0-3-chrome159-video-test-fp16.json) | 81.0 | 74.2 | 82% | 58 ms | 31/s |
+| Street | [ROG Flow X16](results/2026-12-21-rog-flow-x16-rtx-4070-laptop-120-hz-cutoff-0-3-chrome159-video-test-fp16.json) | 80.8 | 70.9 | 81% | 83 ms | 22/s |
+
+The other outline models on the close up clips, all on the M2 Max:
+
+| Model | Accuracy | Live score | Total lag |
+| --- | --- | --- | --- |
+| YOLO26n-seg | 91.8 | 77.5 | 50 ms |
+| Sparrow Seg | 85.0 | 72.3 | 92 ms |
+| MediaPipe Selfie | 81.3 | 75.4 | 33 ms |
+
+### Blind test
+
+One person on the ROG Flow X16, with RF-DETR Seg Nano and three tries at each setting. Treat it as a hint, not a rule.
+
+| What changed | Never bothered | Sometimes | Every time |
+| --- | --- | --- | --- |
+| Outline falls behind | 79 ms | 106 to 132 ms | 155 ms and up |
+| Whole camera picture is late | Up to 231 ms | | 281 ms |
+| Fewer masks a second | 15 to 20/s | 30/s (1 of 3) | 10/s and below |
+| Fewer masks a second, picture held | 12/s and up | 6 to 10/s | |
+
+- **Holding the camera picture until its mask is ready hides far more delay** than letting the mask trail a live picture.
+- The late picture did not look wrong until 281 ms, but the same person noticed it slipping behind the beat of music from about 150 ms.
+
+Files: [first three tests](results/2026-12-21-rog-flow-x16-rtx-4070-laptop-120-hz-chrome159-delay-test.json), [picture held](results/2026-12-21-rog-flow-x16-rtx-4070-laptop-held-picture-chrome159-delay-test.json).
+
 ### Adding your results
 
 1. Run the full test as described above and press **Save to results folder**. It writes `results/<date>-<machine>-<browser>-<test>.json`, for example `2026-12-21-rog-flow-x16-chrome159-photo-test.json`. The video test runs one precision at a time, so its files end in `-video-test-fp16` or `-video-test-fp32`. Save each run before starting the next.
@@ -272,6 +307,15 @@ Outlines, scored on MOTS20:
 ## Live preview
 
 Runs one model on your camera with the GPU load and an extra delay on sliders, and shows the lag, real time and jumps as they change. The load's picture goes on people or behind them, so a slow model shows up as an effect that trails behind you. The camera picture never leaves the machine.
+
+**Blind test** finds how much delay you notice. It shows each setting three times in a random order with the numbers hidden, and you answer **Fine** or **Bothers me**. Use the model you plan to ship. The delays are added to its own lag, so the results also list the total.
+
+| Test | What changes |
+| --- | --- |
+| Outline falls behind | The camera stays live and the mask trails it |
+| Fewer masks a second | The mask updates less often |
+| Whole camera picture is late | Each camera frame waits for its mask, so the outline fits but the picture is late |
+| Fewer masks a second, picture held | The outline always fits, but the camera picture updates only as often as the mask |
 
 ## Development
 

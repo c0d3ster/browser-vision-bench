@@ -1,0 +1,64 @@
+{
+  "hardware": {
+    "model": "ASUS ROG Flow X16 GV601VI, Intel Core i9-13900H",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 8 GB (driver 555.97)",
+    "memoryGB": 32,
+    "os": "Windows 11 Pro 10.0.26300",
+    "browser": "Google Chrome 159.0.8154.113 (x64)",
+    "power": "AC",
+    "screen": "Not recorded. Two minutes later the laptop screen was at 240 Hz with one 60 Hz external monitor connected"
+  },
+  "machine": "ROG Flow X16 RTX 4070 Laptop held picture",
+  "tests": [
+    {
+      "test": "Fewer masks a second, picture held",
+      "model": "RF-DETR Seg Nano, FP16",
+      "results": [
+        {
+          "level": 20,
+          "shown": 3,
+          "bothered": 0,
+          "lagMs": 78.65499999999884,
+          "perSecond": 20
+        },
+        {
+          "level": 15,
+          "shown": 3,
+          "bothered": 0,
+          "lagMs": 68.34500000000116,
+          "perSecond": 15
+        },
+        {
+          "level": 12,
+          "shown": 3,
+          "bothered": 0,
+          "lagMs": 68.64999999996508,
+          "perSecond": 12
+        },
+        {
+          "level": 10,
+          "shown": 3,
+          "bothered": 1,
+          "lagMs": 69.5850000000064,
+          "perSecond": 10.5
+        },
+        {
+          "level": 8,
+          "shown": 3,
+          "bothered": 2,
+          "lagMs": 70.55499999999302,
+          "perSecond": 8.5
+        },
+        {
+          "level": 6,
+          "shown": 3,
+          "bothered": 2,
+          "lagMs": 77.11000000001513,
+          "perSecond": 6
+        }
+      ]
+    }
+  ],
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+  "date": "2026-12-21T21:15:01.570Z"
+}
