@@ -67,6 +67,16 @@ def test_unlabeled_groups_are_kept_apart():
     assert ignored[1].tolist() == square(4, 4).tolist()
 
 
+def test_a_mask_becomes_one_person():
+    person, = clips.person_from_mask(square(0, 4), (4, 4))
+    assert person['box'] == [4.0, 0.0, 4.0, 4.0]
+    assert fill(person['runs'], 16).reshape(4, 4).tolist() == square(0, 4)[::2, ::2].tolist()
+
+
+def test_an_empty_mask_has_nobody():
+    assert clips.person_from_mask(np.zeros((8, 8), dtype=bool), (4, 4)) == []
+
+
 @pytest.fixture
 def online_zip(monkeypatch):
     """A small zip in memory that answers like the web server does."""

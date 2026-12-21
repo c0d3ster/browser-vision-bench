@@ -54,9 +54,10 @@ describe('lag table', () => {
 describe('result file names', () => {
   it('names each precision, so a second video run does not replace the first', () => {
     const rows = (...precisions: LiveRow['precision'][]): LiveRow[] => precisions.map((precision) => ({ model: MODELS[0], precision, backend: 'webgpu', load: 'off' }))
-    expect(liveTestName(rows('fp16', 'fp16', 'own'))).toBe('video-test-fp16')
-    expect(liveTestName(rows('fp32', 'own'))).toBe('video-test-fp32')
-    expect(liveTestName(rows('own'))).toBe('video-test')
+    expect(liveTestName(rows('fp16', 'fp16', 'own'), false)).toBe('video-test-fp16')
+    expect(liveTestName(rows('fp32', 'own'), false)).toBe('video-test-fp32')
+    expect(liveTestName(rows('own'), false)).toBe('video-test')
+    expect(liveTestName(rows('fp16'), true)).toBe('close-up-test-fp16')
   })
 
   it('follow the results folder naming', () => {

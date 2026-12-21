@@ -10,7 +10,7 @@ import { COLUMNS, type LiveReport, type LiveRow, cellsFor, lagByLoad, liveJson, 
 import { Stage, type View } from './stage'
 import { type Footage, type Recording, closeVideo, findCutoff, listClips, loadClip, measureLive, measureLoadCost, openCamera, openVideo, scoreStills } from './suite'
 
-type SourceKind = 'clips' | 'file' | 'camera'
+type SourceKind = 'clips' | 'close-up' | 'file' | 'camera'
 
 const CAMERA_SECONDS = 10
 
@@ -44,7 +44,7 @@ const ui = {
 const machine = rememberMachine()
 const picks: { clip: string; winner: string }[] = []
 const comparison = new Comparison((clip, winner) => picks.push({ clip, winner }))
-let report: LiveReport = { machine: '', screenGpu: null, source: '', loads: [], limits: readLimits(), rows: [], wasHidden: false }
+let report: LiveReport = { machine: '', screenGpu: null, source: '', isCloseUp: false, loads: [], limits: readLimits(), rows: [], wasHidden: false }
 let running: AbortController | null = null
 let stage: Stage | null = null
 let opened: Footage[] = []
@@ -104,7 +104,9 @@ const openFootage = async (kind: SourceKind, isQuick: boolean): Promise<Footage[
     if (!file) throw new Error('Choose a video file first.')
     return [{ id: 'file', label: file.name, video: await openVideo(URL.createObjectURL(file)), truth: null, isEmptyRoom }]
   }
-  const scored = (await listClips()).filter(({ practice }) => !practice)
+  const isCloseUp = kind === 'close-up'
+  const scored = (await listClips()).filter(({ practice, closeUp = false }) => !practice && closeUp === isCloseUp)
+  if (!scored.length) throw new Error('These clips are not set up. Run: python scripts/setup.py')
   const wanted = isQuick ? [true, false].flatMap((outlines) => scored.find((clip) => clip.outlines === outlines) ?? []) : scored
   return Promise.all(wanted.map(loadClip))
 }
@@ -156,21 +158,29 @@ const runTarget = async (target: Target, rows: LiveRow[], footage: Footage[], is
   return recordings
 }
 
+const sourceName = (kind: SourceKind, isQuick: boolean): string => {
+  const share = isQuick ? 'first' : 'all'
+  if (kind === 'clips') return `${share} DanceTrack and MOTS20 test clips`
+  if (kind === 'close-up') return `${share} close up test clips from FaceSeg and DAVIS`
+  return kind === 'file' ? 'own video' : 'live camera'
+}
+
 const run = async (isQuick: boolean): Promise<void> => {
   const targets = selectedTargets()
   // A quick check only has to show that everything runs on the right GPU.
   const loads: LoadLevel[] = isQuick ? ['off'] : (chosen(ui.loads) as LoadLevel[])
   if (!targets.length || !loads.length) return warn('Pick at least one model and one GPU load.')
+  const kind = ui.source.value as SourceKind
+  if (kind === 'close-up' && targets.some(({ model }) => model.output === 'boxes')) return warn('The close up clips only have correct outlines. Clear the box models.')
   warn('')
   running = new AbortController()
   const { signal } = running
   comparison.load([])
   closeFootage()
   setRunning(true)
-  const kind = ui.source.value as SourceKind
   report = {
     machine: machine.value.trim(), screenGpu: null, loads: [], limits: readLimits(), rows: [], wasHidden: document.hidden,
-    source: kind === 'clips' ? `${isQuick ? 'first' : 'all'} DanceTrack and MOTS20 test clips` : kind === 'file' ? 'own video' : 'live camera',
+    source: sourceName(kind, isQuick), isCloseUp: kind === 'close-up',
   }
   render()
   const recordings: Recording[] = []
@@ -246,7 +256,7 @@ const runPractice = async (): Promise<void> => {
 
 const showSourceOptions = (): void => {
   ui.fileRow.hidden = ui.source.value !== 'file'
-  ui.emptyRow.hidden = ui.source.value === 'clips'
+  ui.emptyRow.hidden = ui.source.value === 'clips' || ui.source.value === 'close-up'
 }
 
 MODELS.forEach(({ id, label, output }) => addChoice(output === 'boxes' ? ui.models : ui.outlineModels, id, label))
@@ -268,7 +278,7 @@ connectExport(() => {
   const chosenBest = picks.map(({ clip, winner }) => `- ${clip}: ${winner}`)
   return {
     machine: current.machine,
-    test: liveTestName(current.rows),
+    test: liveTestName(current.rows, current.isCloseUp),
     markdown: [liveMarkdown(current), ...(chosenBest.length ? ['', '**Picked with the names hidden**', '', ...chosenBest] : [])].join('\n'),
     json: liveJson(current),
   }

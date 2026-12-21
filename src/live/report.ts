@@ -21,6 +21,7 @@ export type LiveReport = {
   machine: string
   screenGpu: GpuInfo | null
   source: string
+  isCloseUp: boolean
   /** What each GPU load level costs on this machine. */
   loads: LoadCost[]
   limits: Limits
@@ -103,9 +104,9 @@ export const liveMarkdown = ({ machine, screenGpu, source, rows, loads, limits, 
   ].join('\n')
 }
 
-/** Names the precision, because each run has only one and the next would replace its file. */
-export const liveTestName = (rows: readonly LiveRow[]): string =>
-  ['video-test', ...new Set(rows.flatMap(({ precision }) => (precision === 'own' ? [] : [precision])))].join('-')
+/** Names the clips and the precision, because each run has only one of each and the next would replace its file. */
+export const liveTestName = (rows: readonly LiveRow[], isCloseUp: boolean): string =>
+  [isCloseUp ? 'close-up-test' : 'video-test', ...new Set(rows.flatMap(({ precision }) => (precision === 'own' ? [] : [precision])))].join('-')
 
 /** One short line per clip instead of thousands: when each result appeared, and how old it was. */
 const compactTimings = (timings: readonly Timing[]): object[] =>
