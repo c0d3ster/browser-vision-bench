@@ -36,6 +36,8 @@ const ui = {
   delayLabel: element('delay-label'),
   cutoff: element<HTMLInputElement>('cutoff'),
   cutoffLabel: element('cutoff-label'),
+  opacity: element<HTMLInputElement>('opacity'),
+  opacityLabel: element('opacity-label'),
   rate: element<HTMLInputElement>('rate'),
   rateLabel: element('rate-label'),
   hold: element<HTMLInputElement>('hold'),
@@ -96,6 +98,7 @@ const applyPicture = (): void => {
   showCutoff()
   if (!stage) return
   stage.view = ui.view.value as View
+  stage.opacity = Number(ui.opacity.value) / 100
   stage.steps = steps()
   stage.cutoff = cutoff()
 }
@@ -271,6 +274,10 @@ ui.cutoff.addEventListener('input', applyPicture)
 ui.view.addEventListener('change', applyPicture)
 ui.delay.addEventListener('input', () => {
   ui.delayLabel.textContent = extraDelay() ? `${extraDelay()} ms` : 'None'
+})
+ui.opacity.addEventListener('input', () => {
+  ui.opacityLabel.textContent = `${ui.opacity.value}%`
+  applyPicture()
 })
 ui.rate.addEventListener('input', () => {
   ui.rateLabel.textContent = maxPerSecond() ? `${maxPerSecond()}` : 'No limit'

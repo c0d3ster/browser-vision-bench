@@ -114,7 +114,7 @@ Real pages rarely give a model the whole GPU. The load stands in for a game, 3D 
 
 - **Light, Medium and Heavy** are 28, 64 and 120 steps per pixel. The work is the same on every machine and every screen, so results compare.
 - **The time in brackets** is what one frame of it costs on this GPU with nothing else running. Measure your own page's graphics the same way to see which level it is closest to.
-- **View** decides how the load is shown: not at all (Plain), on people, or behind them. It does not change how much the load draws.
+- **View** decides how the load is shown: not at all (Plain), on people, or behind them. On people covers them at 50% so they show through, and the live preview has a slider for it. It does not change how much the load draws.
 
 ### Scores
 

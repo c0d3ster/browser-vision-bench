@@ -15,6 +15,8 @@ const BOX_COLOR = [0.56, 0.48, 1, 1] as const
 const SLOW_LOAD_MS = 100
 const WARMUP_FRAMES = 20
 const TIMED_FRAMES = 40
+/** How much of the load's picture covers people, so they still show through. */
+export const PEOPLE_OPACITY = 0.5
 const VIEW_INDEX: Record<View, number> = { plain: 0, people: 1, background: 2 }
 
 /** Reads every texture in every view, so switching views does not change the work. */
@@ -28,6 +30,7 @@ uniform sampler2D load;
 uniform bool hasMask;
 uniform bool hasLoad;
 uniform int view;
+uniform float opacity;
 void main() {
   vec2 at = vec2(uv.x, 1.0 - uv.y);
   vec3 base = texture(video, at).rgb;
@@ -35,7 +38,7 @@ void main() {
   float person = smoothstep(0.44, 0.56, texture(mask, at).r) * (hasMask ? 1.0 : 0.0);
   vec3 tint = vec3(0.56, 0.48, 1.0);
   bool isPlain = view == 0 || !hasLoad;
-  float amount = isPlain ? person * 0.65 : (view == 1 ? person : 1.0 - person);
+  float amount = isPlain ? person * 0.65 : (view == 1 ? person * opacity : 1.0 - person);
   color = vec4(mix(base, isPlain ? tint : effect, amount), 1.0);
 }`
 
@@ -65,6 +68,8 @@ const createTexture = (gl: WebGL2RenderingContext): WebGLTexture => {
 export class Stage {
   readonly gpu: GpuInfo
   view: View = 'plain'
+  /** How much of the load's picture covers people in the On people view, from 0 to 1. */
+  opacity = PEOPLE_OPACITY
   /** How hard the GPU load works. 0 turns it off. */
   steps = 0
   /** The lowest score a box needs to be drawn. Outlines arrive with theirs already applied. */
@@ -156,6 +161,7 @@ export class Stage {
     gl.uniform1i(gl.getUniformLocation(composite, 'hasMask'), showsMask ? 1 : 0)
     gl.uniform1i(gl.getUniformLocation(composite, 'hasLoad'), steps > 0 ? 1 : 0)
     gl.uniform1i(gl.getUniformLocation(composite, 'view'), VIEW_INDEX[view])
+    gl.uniform1f(gl.getUniformLocation(composite, 'opacity'), this.opacity)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
     if (result && !result.mask && view === 'plain') this.drawBoxes(result)
     return drewLoad
