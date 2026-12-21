@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Video test, browser-vision-bench</title>
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <main class="wide">
+      <nav><a href="/">Photo test</a><a href="/live.html" aria-current="page">Video test</a><a href="/preview.html">Live preview</a></nav>
+      <header>
+        <h1>Browser vision bench</h1>
+        <p>Plays real video and measures everything from a frame reaching the page to its result on screen, while the GPU is free and while it is busy with something else.</p>
+      </header>
+      <section class="machine" aria-live="polite">
+        <div><span>GPU used</span><strong id="gpu">Shown after the first run</strong></div>
+        <label><span>Machine name</span><input id="machine" type="text" placeholder="ROG Flow X16, RTX 4070 Laptop" autocomplete="off" /></label>
+      </section>
+      <p id="warning" class="warning" role="alert" hidden></p>
+      <section class="controls">
+        <fieldset id="models"><legend>Boxes</legend></fieldset>
+        <fieldset id="outline-models"><legend>Outlines</legend></fieldset>
+        <fieldset id="loads"><legend>GPU load</legend></fieldset>
+        <fieldset class="pickers">
+          <legend>Settings</legend>
+          <label><span>Video</span><select id="source"><option value="clips">Test clips</option><option value="file">My video</option><option value="camera">Camera</option></select></label>
+          <label id="file-row"><span>File</span><input id="file" type="file" accept="video/*" /></label>
+          <label id="empty-row"><input type="checkbox" id="empty" /> Nobody is in it</label>
+          <label><span>View</span><select id="view"><option value="plain">Plain</option><option value="people">On people</option><option value="background">Behind people</option></select></label>
+          <label><span>Precision</span><select id="precision"><option value="fp16">FP16</option><option value="fp32">FP32</option></select></label>
+          <label><input type="checkbox" id="accuracy" checked /> Also score accuracy with no time limit</label>
+        </fieldset>
+        <fieldset class="pickers">
+          <legend>What counts as</legend>
+          <label><span>Real time</span>under <input id="real-time-ms" type="number" min="1" max="2000" step="5" /> ms old</label>
+          <label><span>Jump</span>over <input id="jump-ms" type="number" min="1" max="2000" step="5" /> ms with no update</label>
+        </fieldset>
+        <div class="actions">
+          <button id="quick" type="button">Quick check</button>
+          <button id="run" type="button" class="primary">Run</button>
+          <button id="stop" type="button" hidden>Stop</button>
+        </div>
+      </section>
+      <section id="progress" class="progress" hidden>
+        <p id="status" aria-live="polite"></p>
+        <progress id="bar" max="1" value="0"></progress>
+        <canvas id="stage" hidden></canvas>
+      </section>
+      <section class="results">
+        <div id="box-table" hidden><h2>Boxes</h2><div class="scroll"></div></div>
+        <div id="outline-table" hidden><h2>Outlines</h2><div class="scroll"></div></div>
+        <p class="note"><b>Live score</b> compares what was on screen with where people were at that moment, from 0 to 100. <b>Accuracy</b> is the same score with unlimited time. <b>Could do</b> is how many results a second the model can keep up with. <b>Real time</b> is the share of the time the mask on screen was fresh enough, and <b>jumps</b> are when it froze and then skipped ahead. Change what counts as either one at any time, even after a run. <b>GPU load</b> is a fractal drawn on the same GPU, with its cost per frame on this machine in brackets. <b>Load drew</b> is how often it managed to draw, next to how often it does without a model.</p>
+        <div class="actions">
+          <button id="copy" type="button" disabled>Copy as Markdown</button>
+          <button id="save" type="button" disabled>Save to results folder</button>
+        </div>
+      </section>
+      <section id="compare" class="compare" hidden>
+        <h2>Which looks best?</h2>
+        <div class="compare-bar"><select id="compare-clip" aria-label="Clip"></select><button id="compare-restart" type="button">Show with names hidden</button></div>
+        <p id="compare-note" class="note" aria-live="polite"></p>
+        <div id="compare-grid" class="compare-grid"></div>
+      </section>
+      <details>
+        <summary>How the cutoffs were set</summary>
+        <p class="note">Each model only counts a person above a set confidence. These were found on two practice clips that are never scored, then locked in <code>src/models.ts</code>. This repeats that search and changes nothing.</p>
+        <button id="practice" type="button">Find cutoffs again</button>
+        <pre id="practice-results"></pre>
+      </details>
+    </main>
+    <script type="module" src="/src/live/main.ts"></script>
+  </body>
+</html>

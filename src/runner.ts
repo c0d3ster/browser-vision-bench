@@ -1,7 +1,7 @@
 import type { Truth } from './lib/coco'
-import type { Detection } from './lib/decode'
 import { median, percentile } from './lib/stats'
-import { type Backend, type Model, type Precision, modelUrl } from './models'
+import type { Target } from './models'
+import type { Pass } from './worker/engine'
 import type { AccuracyResult, GpuInfo, SpeedResult, WorkerRequest, WorkerResponse, WorkerResult } from './worker/messages'
 
 export const SAMPLE_URL = '/data/sample.jpg'
@@ -19,12 +19,10 @@ export type SpeedSummary = {
   preprocessMs: number
   decodeMs: number
   sessionMs: number[]
-  detections: Detection[]
+  pass: Pass
 }
 
 export type Progress = (text: string, share: number) => void
-
-type Target = { model: Model; precision: Precision; backend: Backend }
 
 /** Runs one job in a new worker, so nothing (compiled shaders, GPU memory) carries over from the last one. */
 const runInWorker = (request: WorkerRequest, signal: AbortSignal, onProgress: (done: number, total: number, stage: string) => void): Promise<WorkerResult> =>
@@ -53,13 +51,6 @@ const runInWorker = (request: WorkerRequest, signal: AbortSignal, onProgress: (d
     worker.postMessage(request)
   })
 
-const jobFor = ({ model, precision, backend }: Target): { modelUrl: string; inputSize: number; precision: Precision; backend: Backend } => ({
-  modelUrl: modelUrl(model.id, precision),
-  inputSize: model.inputSize,
-  precision,
-  backend,
-})
-
 export const measureSpeed = async (
   target: Target,
   { warmup, runs, sessions }: SpeedSettings,
@@ -69,7 +60,7 @@ export const measureSpeed = async (
   const results: SpeedResult[] = []
   for (let session = 0; session < sessions; session++) {
     const result = await runInWorker(
-      { kind: 'speed', ...jobFor(target), imageUrl: SAMPLE_URL, warmup, runs },
+      { kind: 'speed', target, imageUrl: SAMPLE_URL, warmup, runs },
       signal,
       (done, total, stage) => onProgress(`session ${session + 1} of ${sessions}, ${stage}`, (session + done / total) / sessions),
     )
@@ -85,7 +76,7 @@ export const measureSpeed = async (
       preprocessMs: part('preprocess'),
       decodeMs: part('decode'),
       sessionMs,
-      detections: results[0].detections,
+      pass: results[0].pass,
     },
     gpu: results[0].gpu,
   }
@@ -106,7 +97,7 @@ export const measureAccuracy = async (target: Target, signal: AbortSignal, onPro
   const result = await runInWorker(
     {
       kind: 'accuracy',
-      ...jobFor(target),
+      target,
       images: images.map(({ id, file }) => ({ id, url: `${COCO_URL}/images/${file}` })),
       truths,
     },

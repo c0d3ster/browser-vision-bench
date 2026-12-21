@@ -1,24 +1,19 @@
 import './style.css'
+import { categoryName } from './lib/categories'
 import type { Detection } from './lib/decode'
-import { type Backend, MODELS, type ModelId, PRECISIONS, PUBLISHED, type Precision } from './models'
-import { type Report, type Row, accuracyMatches, formatMs, gpuName, publishedFor, rowLabel, toJson, toMarkdown } from './report'
+import { drawMask } from './lib/draw'
+import type { Mask } from './lib/masks'
+import { MODELS, type ModelId, PRECISIONS, type Precision, hasBoxes, isReady, targetLabel, targetsFor } from './models'
+import { type Report, type Row, accuracyMatches, formatMs, publishedFor, publishedMap, toJson, toMarkdown } from './report'
 import { PUBLISHED_SETTINGS, SAMPLE_URL, type SpeedSettings, measureAccuracy, measureSpeed } from './runner'
+import { addChoice, cell, chosen, connectExport, element, isStopped, rememberMachine, showGpu, warn } from './ui'
 import type { GpuInfo } from './worker/messages'
 
 const QUICK_SETTINGS: SpeedSettings = { warmup: 10, runs: 30, sessions: 1 }
-const MACHINE_KEY = 'machine'
-
-const element = <T extends HTMLElement>(id: string): T => {
-  const found = document.getElementById(id)
-  if (!found) throw new Error(`Missing #${id}`)
-  return found as T
-}
 
 const ui = {
-  gpu: element('gpu'),
-  machine: element<HTMLInputElement>('machine'),
-  warning: element('warning'),
   models: element('models'),
+  outlineModels: element('outline-models'),
   precisions: element('precisions'),
   speed: element<HTMLInputElement>('speed'),
   accuracy: element<HTMLInputElement>('accuracy'),
@@ -31,42 +26,20 @@ const ui = {
   bar: element<HTMLProgressElement>('bar'),
   rows: element('rows'),
   copy: element<HTMLButtonElement>('copy'),
-  download: element<HTMLButtonElement>('download'),
+  save: element<HTMLButtonElement>('save'),
   preview: element('preview'),
   canvas: element<HTMLCanvasElement>('canvas'),
 }
 
-let report: Report = { machine: '', gpu: null, settings: PUBLISHED_SETTINGS, rows: [], wasHidden: false }
+const machine = rememberMachine()
+let report: Report = { machine: '', settings: PUBLISHED_SETTINGS, rows: [], wasHidden: false }
 let running: AbortController | null = null
 
-const addChoice = (parent: HTMLElement, value: string, label: string): void => {
-  const wrapper = document.createElement('label')
-  const input = Object.assign(document.createElement('input'), { type: 'checkbox', value, checked: true })
-  wrapper.append(input, ` ${label}`)
-  parent.append(wrapper)
-}
-
-const chosen = (parent: HTMLElement): string[] =>
-  [...parent.querySelectorAll<HTMLInputElement>('input:checked')].map(({ value }) => value)
-
-const warn = (message: string): void => {
-  ui.warning.textContent = message
-  ui.warning.hidden = !message
-}
-
-const showGpu = (gpu: GpuInfo | null): void => {
+const noteGpu = (row: Row, gpu: GpuInfo | null): void => {
   if (!gpu) return
-  report.gpu = gpu
-  ui.gpu.textContent = gpuName(gpu)
-  if (gpu.isFallback) return warn('The browser used a software GPU. Speeds from this run mean nothing.')
-  // Laptops with an NVIDIA card also have built-in Intel graphics, and Windows may hand Chrome the slower one.
-  if (gpu.vendor === 'intel') {
-    warn('This ran on Intel graphics. If the laptop also has an NVIDIA GPU, open Windows Settings > System > Display > Graphics, set this browser to High performance, restart it and run again.')
-  }
+  row.gpu = gpu
+  showGpu(gpu)
 }
-
-const cell = (content: string, className = ''): HTMLTableCellElement =>
-  Object.assign(document.createElement('td'), { textContent: content, className })
 
 const renderRows = (): void => {
   ui.rows.replaceChildren(
@@ -75,19 +48,19 @@ const renderRows = (): void => {
       if (row.error) {
         const message = cell(row.error, 'bad')
         message.colSpan = 7
-        line.append(cell(rowLabel(row)), message)
+        line.append(cell(targetLabel(row)), message)
         return line
       }
       const published = publishedFor(row)
       const matches = accuracyMatches(row)
       line.append(
-        cell(rowLabel(row)),
+        cell(targetLabel(row)),
         cell(formatMs(row.speed?.ms)),
         cell(published ? `${published.ms} ms` : ''),
         cell(formatMs(row.speed?.p95)),
         cell(formatMs(row.speed?.modelMs)),
         cell(row.accuracy?.map.toFixed(2) ?? ''),
-        cell(row.accuracy ? PUBLISHED[row.model.id][row.precision].map.toFixed(2) : ''),
+        cell(row.accuracy ? (publishedMap(row)?.toFixed(2) ?? '') : ''),
         cell(matches === null ? '' : matches ? 'Yes' : 'No', matches === null ? '' : matches ? 'good' : 'bad'),
       )
       return line
@@ -95,10 +68,10 @@ const renderRows = (): void => {
   )
   const hasResults = report.rows.some(({ speed, accuracy }) => speed || accuracy)
   ui.copy.disabled = !hasResults
-  ui.download.disabled = !hasResults
+  ui.save.disabled = !hasResults
 }
 
-const drawPreview = async (detections: Detection[]): Promise<void> => {
+const drawPreview = async (detections: Detection[], mask: Mask | null): Promise<void> => {
   const image = new Image()
   image.src = SAMPLE_URL
   await image.decode()
@@ -107,12 +80,13 @@ const drawPreview = async (detections: Detection[]): Promise<void> => {
   const context = ui.canvas.getContext('2d')
   if (!context) return
   context.drawImage(image, 0, 0)
+  if (mask) drawMask(context, mask, ui.canvas.width, ui.canvas.height)
   context.strokeStyle = '#8f7bff'
   context.lineWidth = 5
   context.font = '26px system-ui'
   detections.forEach(({ box: [left, top, right, bottom], score, classId }) => {
     context.strokeRect(left, top, right - left, bottom - top)
-    const label = `class ${classId}, ${Math.round(score * 100)}%`
+    const label = `${categoryName(classId)}, ${Math.round(score * 100)}%`
     context.fillStyle = '#8f7bff'
     context.fillRect(left, top, context.measureText(label).width + 16, 38)
     context.fillStyle = '#141416'
@@ -121,24 +95,17 @@ const drawPreview = async (detections: Detection[]): Promise<void> => {
   ui.preview.hidden = false
 }
 
-const isStopped = (error: unknown): boolean => error instanceof DOMException && error.name === 'AbortError'
-
 const run = async (settings: SpeedSettings, withAccuracy: boolean): Promise<void> => {
-  const backends: Backend[] = ui.cpu.checked ? ['webgpu', 'wasm'] : ['webgpu']
-  const modelIds = chosen(ui.models) as ModelId[]
+  const modelIds = [...chosen(ui.models), ...chosen(ui.outlineModels)] as ModelId[]
   const precisions = chosen(ui.precisions) as Precision[]
-  const targets = backends.flatMap((backend) =>
-    MODELS.filter(({ id }) => modelIds.includes(id)).flatMap((model) =>
-      // FP16 gains nothing on the CPU, and the published CPU test used FP32 only.
-      precisions.filter((precision) => backend === 'webgpu' || precision === 'fp32').map((precision) => ({ model, precision, backend })),
-    ),
-  )
+  const models = MODELS.filter(({ id }) => modelIds.includes(id))
+  const targets = models.flatMap((model) => [...targetsFor(model, 'webgpu', precisions), ...(ui.cpu.checked ? targetsFor(model, 'wasm', precisions) : [])])
   const tests = [...(ui.speed.checked ? ['speed'] : []), ...(withAccuracy ? ['accuracy'] : [])]
   if (!targets.length || !tests.length) return warn('Pick at least one model, precision and test.')
   warn('')
   running = new AbortController()
   const { signal } = running
-  report = { machine: ui.machine.value.trim(), gpu: null, settings, rows: [], wasHidden: document.hidden }
+  report = { machine: machine.value.trim(), settings, rows: [], wasHidden: document.hidden }
   ui.run.disabled = ui.quick.disabled = true
   ui.stop.hidden = ui.progress.hidden = false
   const steps = targets.length * tests.length
@@ -151,21 +118,22 @@ const run = async (settings: SpeedSettings, withAccuracy: boolean): Promise<void
     for (const target of targets) {
       const row: Row = { ...target }
       report.rows.push(row)
-      const progress = onProgress(rowLabel(row))
+      const progress = onProgress(targetLabel(row))
       progress('loading', 0)
       try {
+        if (!(await isReady(target))) throw new Error('Not set up. See the README.')
         if (ui.speed.checked) {
           const { speed, gpu } = await measureSpeed(target, settings, signal, progress)
           row.speed = speed
-          showGpu(gpu)
+          noteGpu(row, gpu)
           renderRows()
-          if (ui.preview.hidden) await drawPreview(speed.detections)
+          await drawPreview(speed.pass.detections, speed.pass.mask)
           done++
         }
-        if (withAccuracy) {
+        if (withAccuracy && hasBoxes(target.model)) {
           const { score, gpu } = await measureAccuracy(target, signal, progress)
           row.accuracy = score
-          showGpu(gpu)
+          noteGpu(row, gpu)
           done++
         }
       } catch (error) {
@@ -174,8 +142,8 @@ const run = async (settings: SpeedSettings, withAccuracy: boolean): Promise<void
           throw error
         }
         row.error = error instanceof Error ? error.message : String(error)
-        done = report.rows.length * tests.length
       }
+      done = report.rows.length * tests.length
       renderRows()
     }
     ui.status.textContent = 'Finished'
@@ -192,28 +160,14 @@ const run = async (settings: SpeedSettings, withAccuracy: boolean): Promise<void
   }
 }
 
-const currentReport = (): Report => ({ ...report, machine: ui.machine.value.trim() })
+const currentReport = (): Report => ({ ...report, machine: machine.value.trim() })
 
-MODELS.forEach(({ id, label }) => addChoice(ui.models, id, label))
+MODELS.forEach(({ id, label, output }) => addChoice(output === 'boxes' ? ui.models : ui.outlineModels, id, label))
 PRECISIONS.forEach((precision) => addChoice(ui.precisions, precision, precision.toUpperCase()))
-ui.machine.value = localStorage.getItem(MACHINE_KEY) ?? ''
-ui.machine.addEventListener('input', () => localStorage.setItem(MACHINE_KEY, ui.machine.value))
 ui.run.addEventListener('click', () => void run(PUBLISHED_SETTINGS, ui.accuracy.checked))
 ui.quick.addEventListener('click', () => void run(QUICK_SETTINGS, false))
 ui.stop.addEventListener('click', () => running?.abort())
-ui.copy.addEventListener('click', async () => {
-  await navigator.clipboard.writeText(toMarkdown(currentReport()))
-  ui.copy.textContent = 'Copied'
-  setTimeout(() => {
-    ui.copy.textContent = 'Copy as Markdown'
-  }, 1500)
-})
-ui.download.addEventListener('click', () => {
-  const url = URL.createObjectURL(new Blob([toJson(currentReport())], { type: 'application/json' }))
-  const name = (ui.machine.value.trim() || 'results').replace(/[^a-z0-9]+/gi, '-').toLowerCase()
-  Object.assign(document.createElement('a'), { href: url, download: `${name}-box-test.json` }).click()
-  URL.revokeObjectURL(url)
-})
+connectExport('photo-test', () => ({ machine: machine.value.trim(), markdown: toMarkdown(currentReport()), json: toJson(currentReport()) }))
 document.addEventListener('visibilitychange', () => {
   if (running && document.hidden) report.wasHidden = true
 })
