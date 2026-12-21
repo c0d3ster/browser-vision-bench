@@ -6,7 +6,7 @@
     "os": "Windows 11 Pro 10.0.26300",
     "browser": "Google Chrome 159.0.8154.113 (x64)",
     "power": "AC",
-    "screen": "Laptop screen, 2560x1600 at 120 Hz, no external monitors"
+    "screen": "Laptop screen, 2560x1600 at 120 Hz, with two 60 Hz external monitors connected"
   },
   "machine": "ROG Flow X16 RTX 4070 Laptop 120 Hz cutoff 0.3",
   "screenGpu": {
