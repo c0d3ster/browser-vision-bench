@@ -78,10 +78,10 @@ export const resultName = (machine: string, test: string, date = new Date(), use
   return [day, slugify(machine || 'unnamed').slice(0, 50), `${browserName}${version}`, test].join('-')
 }
 
-type Exported = { machine: string; markdown: string; json: string }
+type Exported = { machine: string; test: string; markdown: string; json: string }
 
 /** Connects the copy and save buttons. Saved files land in the repo's results folder. */
-export const connectExport = (test: string, current: () => Exported): void => {
+export const connectExport = (current: () => Exported): void => {
   const copy = element<HTMLButtonElement>('copy')
   const save = element<HTMLButtonElement>('save')
   copy.addEventListener('click', async () => {
@@ -89,7 +89,7 @@ export const connectExport = (test: string, current: () => Exported): void => {
     flash(copy, 'Copied')
   })
   save.addEventListener('click', async () => {
-    const { machine, json } = current()
+    const { machine, test, json } = current()
     const response = await fetch('/save-result', { method: 'POST', body: JSON.stringify({ name: resultName(machine, test), json }) })
     flash(save, response.ok ? 'Saved' : 'Could not save')
   })

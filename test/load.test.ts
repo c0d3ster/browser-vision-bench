@@ -3,7 +3,7 @@ import { PERSON } from '../src/lib/categories'
 import { maskFromBoxes } from '../src/lib/masks'
 import { createPacer } from '../src/lib/pace'
 import { DEFAULT_LIMITS } from '../src/lib/smooth'
-import { type LiveRow, lagByLoad } from '../src/live/report'
+import { type LiveRow, lagByLoad, liveTestName } from '../src/live/report'
 import type { LoadLevel } from '../src/live/load'
 import { MODELS } from '../src/models'
 import { resultName } from '../src/ui'
@@ -52,6 +52,13 @@ describe('lag table', () => {
 })
 
 describe('result file names', () => {
+  it('names each precision, so a second video run does not replace the first', () => {
+    const rows = (...precisions: LiveRow['precision'][]): LiveRow[] => precisions.map((precision) => ({ model: MODELS[0], precision, backend: 'webgpu', load: 'off' }))
+    expect(liveTestName(rows('fp16', 'fp16', 'own'))).toBe('video-test-fp16')
+    expect(liveTestName(rows('fp32', 'own'))).toBe('video-test-fp32')
+    expect(liveTestName(rows('own'))).toBe('video-test')
+  })
+
   it('follow the results folder naming', () => {
     const chrome = 'Mozilla/5.0 (Windows NT 10.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.113 Safari/537.36'
     expect(resultName('ROG Flow X16, RTX 4070 Laptop', 'video-test', new Date(2026, 11, 21), chrome)).toBe('2026-12-21-rog-flow-x16-rtx-4070-laptop-chrome159-video-test')
