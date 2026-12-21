@@ -132,6 +132,14 @@ Limits:
 
 ## Results
 
+### What stands out
+
+- **A busy GPU changes the winner.** In FP16, the M2 Max has less lag on 9 of 11 models with the GPU free, and the RTX 4070 laptop has less on all 11 under Heavy load. Test with your own page's graphics running.
+- **The faster precision depends on the machine.** FP16 is faster for every RF-DETR model on the M2 Max. On the RTX 4070 laptop, FP32 is faster in the photo test, and the two are close in the video test.
+- **FP16 costs almost no accuracy:** within 0.4 points of FP32 for every model, on both machines.
+- **The lowest lag is not the best mask.** MediaPipe Selfie has the lowest lag, but scores 53 to 54 for accuracy where the other outline models score 80 to 83.
+- **The screen's refresh rate is part of the lag.** Going from 60 to 120 Hz cut the laptop's lag by 8 to 25 ms on most models.
+
 ### Photo test, RF-DETR boxes
 
 Speed is the median time from a decoded 720x1280 photo to finished boxes. The reference column is the published base M3 MacBook Air (8-core GPU, headless Chrome 157) from [rf-detr #1024](https://github.com/roboflow/rf-detr/issues/1024). Every run below matched the published accuracy within 0.3 mAP.
