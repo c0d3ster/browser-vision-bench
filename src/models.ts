@@ -40,7 +40,8 @@ export const MODELS: readonly Model[] = [
   { id: 'yolo26n', label: 'YOLO26n', family: 'yolo', output: 'boxes', inputSize: 640, license: AGPL, cutoff: 0.35 },
   { id: 'sparrow', label: 'Sparrow', family: 'sparrow', output: 'boxes', inputSize: 640, license: APACHE, cutoff: 0.55 },
   { id: 'efficientdet', label: 'MediaPipe Object Detector', family: 'mediapipe', output: 'boxes', inputSize: 320, license: APACHE, cutoff: 0.2 },
-  { id: 'seg-nano', label: 'RF-DETR Seg Nano', family: 'rfdetr', output: 'outlines', inputSize: 312, license: APACHE, cutoff: 0.55 },
+  // Set by hand. The practice clip picks a stricter one, which misses people in the dark on the close up clips.
+  { id: 'seg-nano', label: 'RF-DETR Seg Nano', family: 'rfdetr', output: 'outlines', inputSize: 312, license: APACHE, cutoff: 0.3 },
   { id: 'seg-small', label: 'RF-DETR Seg Small', family: 'rfdetr', output: 'outlines', inputSize: 384, license: APACHE, cutoff: 0.65 },
   { id: 'yolo26n-seg', label: 'YOLO26n-seg', family: 'yolo', output: 'outlines', inputSize: 640, license: AGPL, cutoff: 0.15 },
   { id: 'sparrow-seg', label: 'Sparrow Seg', family: 'sparrow', output: 'outlines', inputSize: 640, license: APACHE, cutoff: 0.55 },

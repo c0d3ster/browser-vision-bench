@@ -67,6 +67,8 @@ export class Stage {
   view: View = 'plain'
   /** How hard the GPU load works. 0 turns it off. */
   steps = 0
+  /** The lowest score a box needs to be drawn. Outlines arrive with theirs already applied. */
+  cutoff = 0
   private readonly gl: WebGL2RenderingContext
   private readonly composite: WebGLProgram
   private readonly loadProgram: WebGLProgram
@@ -75,7 +77,6 @@ export class Stage {
   private readonly loadTexture: WebGLTexture
   private readonly loadBuffer: WebGLFramebuffer
   private result: Result | null = null
-  private cutoff = 0
   private isLoadDue = createPacer()
 
   constructor(private readonly canvas: HTMLCanvasElement) {

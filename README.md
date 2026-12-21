@@ -130,7 +130,8 @@ Limits:
 
 - A page cannot see the moment light leaves the monitor. Lag stops at the start of the next screen update, and leaves out the camera's and monitor's own delay.
 - Frames go through normal memory on their way to the model, which is how most apps do it. Keeping them on the GPU could be faster.
-- The close up clips are few: two 10 second webcam clips of the same person, who barely moves, and two 3 second DAVIS clips. One of those has two people in it. Each model keeps the cutoff found on a street clip.
+- The close up clips are few: two 10 second webcam clips of the same person, who barely moves, and two 3 second DAVIS clips. One of those has two people in it. Every model but RF-DETR Seg Nano keeps the cutoff found on a street clip.
+- RF-DETR Seg Nano's cutoff is now 0.3. The results below used 0.55, so new runs of it are not comparable with them. The live preview has a slider to try others.
 - MOTS20 shows people walking in daylight, not dancing in the dark. That is what the DanceTrack clips and your own videos are for.
 
 ## Results
