@@ -44,19 +44,21 @@ def download(url: str, target: Path) -> None:
         target.write_bytes(response.read())
 
 
-def export_source(name: str, work: Path) -> Path:
-    """Export one model to FP32 ONNX with its own library."""
+def export_source(name: str, work: Path, half: bool = False) -> Path:
+    """Export one model to ONNX with its own library. Only Sparrow's library also exports FP16."""
     if name in RFDETR_CLASSES:
         import rfdetr
 
         # verbose=False keeps this machine's file paths out of the exported graph.
         getattr(rfdetr, RFDETR_CLASSES[name])().export(format='onnx', output_dir=str(work), verbose=False)
         return next(work.glob('*.onnx'))
-    work.mkdir(parents=True)
+    # Sparrow exports twice into the same folder, once for each precision.
+    work.mkdir(parents=True, exist_ok=True)
     if name in SPARROW_MODELS:
         from sparrow import Sparrow
 
-        return Path(Sparrow('sparrow').export(format='onnx', output=work / f'{name}.onnx', imgsz=640, masks=name == 'sparrow-seg'))
+        output = work / f'{name}-{"fp16" if half else "fp32"}.onnx'
+        return Path(Sparrow('sparrow').export(format='onnx', output=output, imgsz=640, masks=name == 'sparrow-seg', half=half))
     from ultralytics import YOLO
 
     # nms=False picks YOLO26's own head that needs no cleanup step for repeated boxes.
@@ -68,9 +70,7 @@ def save_fp16(source: Path, target: Path) -> None:
     import onnx
     from onnxruntime.transformers import float16
 
-    # Sparrow averages 256,000 values at once. That sum is too big for FP16 on a GPU, and the model then finds nobody.
-    blocked = [*float16.DEFAULT_OP_BLOCK_LIST, 'ReduceMean']
-    onnx.save(float16.convert_float_to_float16(onnx.load(source), keep_io_types=True, op_block_list=blocked), target)
+    onnx.save(float16.convert_float_to_float16(onnx.load(source), keep_io_types=True), target)
 
 
 def export_model(name: str) -> None:
@@ -89,7 +89,11 @@ def export_model(name: str) -> None:
     shutil.rmtree(work, ignore_errors=True)
     source = export_source(name, work)
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
-    save_fp16(source, targets['fp16'])
+    if name in SPARROW_MODELS:
+        # Sparrow's own FP16 export keeps its large averages in FP32. Converted afterwards, they overflow on a GPU.
+        shutil.move(str(export_source(name, work, half=True)), targets['fp16'])
+    else:
+        save_fp16(source, targets['fp16'])
     shutil.move(str(source), targets['fp32'])
     shutil.rmtree(work)
     print(f'{name}: exported')

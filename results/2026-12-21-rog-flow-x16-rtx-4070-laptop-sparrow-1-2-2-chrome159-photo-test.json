@@ -1,0 +1,335 @@
+{
+  "hardware": {
+    "model": "ASUS ROG Flow X16 GV601VI, Intel Core i9-13900H",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 8 GB (driver 555.97)",
+    "memoryGB": 32,
+    "os": "Windows 11 Pro 10.0.26300",
+    "browser": "Google Chrome 159.0.8154.113 (x64)",
+    "power": "AC",
+    "screen": "Laptop screen, 2560x1600 at 120 Hz, with one 60 Hz external monitor connected. The laptop was in use during the run, so speeds are rough."
+  },
+  "machine": "ROG Flow X16 RTX 4070 Laptop Sparrow 1.2.2",
+  "settings": {
+    "warmup": 20,
+    "runs": 100,
+    "sessions": 3
+  },
+  "rows": [
+    {
+      "model": {
+        "id": "sparrow",
+        "label": "Sparrow",
+        "family": "sparrow",
+        "output": "boxes",
+        "inputSize": 640,
+        "license": "Apache 2.0",
+        "cutoff": 0.55
+      },
+      "precision": "fp16",
+      "backend": "webgpu",
+      "speed": {
+        "ms": 90.42000000178814,
+        "p95": 104.84674999900162,
+        "modelMs": 82.83249999955297,
+        "preprocessMs": 7.185000002384186,
+        "decodeMs": 0.20499999821186066,
+        "sessionMs": [
+          90.375,
+          90.9375,
+          90.42000000178814
+        ],
+        "pass": {
+          "detections": [
+            {
+              "box": [
+                1.2993633237638278,
+                355.2803239337718,
+                544.2294585721244,
+                1276.4920857902507
+              ],
+              "score": 0.7686163187026978,
+              "classId": 1,
+              "query": 0
+            },
+            {
+              "box": [
+                177.24805297177573,
+                249.80312729335134,
+                648.1249683630778,
+                1198.9465295693105
+              ],
+              "score": 0.5477281808853149,
+              "classId": 18,
+              "query": 1
+            },
+            {
+              "box": [
+                622.3559320812537,
+                714.629992509458,
+                700.8301892536527,
+                787.1588843547299
+              ],
+              "score": 0.5141709446907043,
+              "classId": 3,
+              "query": 2
+            }
+          ],
+          "preprocessMs": 7.399999998509884,
+          "modelMs": 85.76500000059605,
+          "decodeMs": 0.7650000005960464,
+          "totalMs": 93.92999999970198
+        }
+      },
+      "gpu": {
+        "vendor": "nvidia",
+        "architecture": "lovelace",
+        "device": "",
+        "description": "",
+        "isFallback": false,
+        "hasF16": true
+      },
+      "accuracy": {
+        "map": 43.91546974792882,
+        "map50": 57.4469635220273
+      }
+    },
+    {
+      "model": {
+        "id": "sparrow",
+        "label": "Sparrow",
+        "family": "sparrow",
+        "output": "boxes",
+        "inputSize": 640,
+        "license": "Apache 2.0",
+        "cutoff": 0.55
+      },
+      "precision": "fp32",
+      "backend": "webgpu",
+      "speed": {
+        "ms": 99.66000000014901,
+        "p95": 118.85199999772011,
+        "modelMs": 91.83500000089407,
+        "preprocessMs": 7.217500001192093,
+        "decodeMs": 0.20499999821186066,
+        "sessionMs": [
+          101.5625,
+          99.66000000014901,
+          96.9974999986589
+        ],
+        "pass": {
+          "detections": [
+            {
+              "box": [
+                1.3311258647914315,
+                355.2497236664145,
+                544.1138653038965,
+                1276.416991316776
+              ],
+              "score": 0.7638136744499207,
+              "classId": 1,
+              "query": 0
+            },
+            {
+              "box": [
+                177.47580275276255,
+                249.835487764278,
+                648.1685741348736,
+                1196.8160066694147
+              ],
+              "score": 0.5445149540901184,
+              "classId": 18,
+              "query": 1
+            },
+            {
+              "box": [
+                622.1327968378744,
+                714.7174335572493,
+                700.8386547349442,
+                787.1318554117122
+              ],
+              "score": 0.5115218162536621,
+              "classId": 3,
+              "query": 2
+            }
+          ],
+          "preprocessMs": 7.174999997019768,
+          "modelMs": 97.02000000327826,
+          "decodeMs": 0.29499999433755875,
+          "totalMs": 104.48999999463558
+        }
+      },
+      "gpu": {
+        "vendor": "nvidia",
+        "architecture": "lovelace",
+        "device": "",
+        "description": "",
+        "isFallback": false,
+        "hasF16": true
+      },
+      "accuracy": {
+        "map": 43.914355234777176,
+        "map50": 57.472505718690755
+      }
+    },
+    {
+      "model": {
+        "id": "sparrow-seg",
+        "label": "Sparrow Seg",
+        "family": "sparrow",
+        "output": "outlines",
+        "inputSize": 640,
+        "license": "Apache 2.0",
+        "cutoff": 0.55
+      },
+      "precision": "fp16",
+      "backend": "webgpu",
+      "speed": {
+        "ms": 106.6550000011921,
+        "p95": 124.68474999964236,
+        "modelMs": 98.03249999508262,
+        "preprocessMs": 7.254999998956919,
+        "decodeMs": 0.9650000035762787,
+        "sessionMs": [
+          106.47749999538064,
+          106.6550000011921,
+          110.20999999716878
+        ],
+        "pass": {
+          "detections": [
+            {
+              "box": [
+                1.2993633237638278,
+                355.2803239337718,
+                544.2294585721244,
+                1276.4920857902507
+              ],
+              "score": 0.7686163187026978,
+              "classId": 1,
+              "query": 0
+            },
+            {
+              "box": [
+                177.24805297177573,
+                249.80312729335134,
+                648.1249683630778,
+                1198.9465295693105
+              ],
+              "score": 0.5477281808853149,
+              "classId": 18,
+              "query": 1
+            },
+            {
+              "box": [
+                622.3559320812537,
+                714.629992509458,
+                700.8301892536527,
+                787.1588843547299
+              ],
+              "score": 0.5141709446907043,
+              "classId": 3,
+              "query": 2
+            }
+          ],
+          "preprocessMs": 7.669999994337559,
+          "modelMs": 105.5350000038743,
+          "decodeMs": 0.9350000023841858,
+          "totalMs": 114.14000000059605
+        }
+      },
+      "gpu": {
+        "vendor": "nvidia",
+        "architecture": "lovelace",
+        "device": "",
+        "description": "",
+        "isFallback": false,
+        "hasF16": true
+      },
+      "accuracy": {
+        "map": 43.91546974792882,
+        "map50": 57.4469635220273
+      }
+    },
+    {
+      "model": {
+        "id": "sparrow-seg",
+        "label": "Sparrow Seg",
+        "family": "sparrow",
+        "output": "outlines",
+        "inputSize": 640,
+        "license": "Apache 2.0",
+        "cutoff": 0.55
+      },
+      "precision": "fp32",
+      "backend": "webgpu",
+      "speed": {
+        "ms": 114.10750000178814,
+        "p95": 133.7850000027567,
+        "modelMs": 105.36250000074506,
+        "preprocessMs": 7.254999998956919,
+        "decodeMs": 1.0375000014901161,
+        "sessionMs": [
+          113.38250000029802,
+          119.6574999988079,
+          114.10750000178814
+        ],
+        "pass": {
+          "detections": [
+            {
+              "box": [
+                1.3311258647914315,
+                355.2497236664145,
+                544.1138653038965,
+                1276.416991316776
+              ],
+              "score": 0.7638136744499207,
+              "classId": 1,
+              "query": 0
+            },
+            {
+              "box": [
+                177.47580275276255,
+                249.835487764278,
+                648.1685741348736,
+                1196.8160066694147
+              ],
+              "score": 0.5445149540901184,
+              "classId": 18,
+              "query": 1
+            },
+            {
+              "box": [
+                622.1327968378744,
+                714.7174335572493,
+                700.8386547349442,
+                787.1318554117122
+              ],
+              "score": 0.5115218162536621,
+              "classId": 3,
+              "query": 2
+            }
+          ],
+          "preprocessMs": 10.58500000089407,
+          "modelMs": 118.2199999988079,
+          "decodeMs": 3.3049999997019768,
+          "totalMs": 132.10999999940395
+        }
+      },
+      "gpu": {
+        "vendor": "nvidia",
+        "architecture": "lovelace",
+        "device": "",
+        "description": "",
+        "isFallback": false,
+        "hasF16": true
+      },
+      "accuracy": {
+        "map": 43.914355234777176,
+        "map50": 57.472505718690755
+      }
+    }
+  ],
+  "wasHidden": false,
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+  "runtime": "onnxruntime-web 1.31.1, MediaPipe tasks-vision 1.5.0",
+  "date": "2026-12-21T23:13:23.554Z"
+}
