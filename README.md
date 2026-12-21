@@ -132,7 +132,9 @@ Limits:
 
 ## Results
 
-Photo test, RF-DETR boxes. Speed is the median time from a decoded 720x1280 photo to finished boxes. The reference column is the published base M3 MacBook Air (8-core GPU, headless Chrome 157) from [rf-detr #1024](https://github.com/roboflow/rf-detr/issues/1024). Every run below matched the published accuracy within 0.3 mAP.
+### Photo test, RF-DETR boxes
+
+Speed is the median time from a decoded 720x1280 photo to finished boxes. The reference column is the published base M3 MacBook Air (8-core GPU, headless Chrome 157) from [rf-detr #1024](https://github.com/roboflow/rf-detr/issues/1024). Every run below matched the published accuracy within 0.3 mAP.
 
 | Machine | GPU | Browser | Model | Speed | Base M3 | 95th percentile | Model only | mAP@50:95 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -149,12 +151,111 @@ Photo test, RF-DETR boxes. Speed is the median time from a decoded 720x1280 phot
 | | | | Medium, FP16 | 42.2 ms | 85 ms | 50.1 ms | 35.7 ms | 58.29 |
 | | | | Medium, FP32 | 39.6 ms | 120 ms | 45.4 ms | 33.1 ms | 58.44 |
 
+### Photo test, every model
+
+Speed is the median, measured the same way as above. Selfie finds no boxes, so it has no mAP. MediaPipe models come in one precision.
+
+| Model | [MacBook Pro 16" M2 Max](results/2026-12-20-macbook-pro-16-m2-max-chrome159-photo-test.json) | [ROG Flow X16, RTX 4070 Laptop](results/2026-12-21-rog-flow-x16-rtx-4070-laptop-chrome159-photo-test.json) | mAP@50:95, Mac | mAP@50:95, ROG |
+| --- | --- | --- | --- | --- |
+| RF-DETR Nano, FP16 | 20.7 ms | 30.5 ms | 51.99 | 51.99 |
+| RF-DETR Nano, FP32 | 22.1 ms | 25.6 ms | 52.13 | 52.13 |
+| RF-DETR Small, FP16 | 28.7 ms | 37.4 ms | 56.40 | 56.50 |
+| RF-DETR Small, FP32 | 36.7 ms | 36.1 ms | 56.52 | 56.52 |
+| RF-DETR Medium, FP16 | 34.0 ms | 45.4 ms | 58.42 | 58.29 |
+| RF-DETR Medium, FP32 | 45.9 ms | 41.7 ms | 58.44 | 58.44 |
+| YOLO26n, FP16 | 19.4 ms | 28.9 ms | 44.99 | 45.08 |
+| YOLO26n, FP32 | 22.2 ms | 30.1 ms | 45.14 | 45.14 |
+| Sparrow, FP16 | 44.9 ms | 97.3 ms | 43.95 | 43.86 |
+| Sparrow, FP32 | 43.7 ms | 91.8 ms | 43.91 | 43.91 |
+| MediaPipe Object Detector | 32.6 ms | 28.6 ms | 29.73 | 27.60 |
+| RF-DETR Seg Nano, FP16 | 27.9 ms | 36.8 ms | 52.62 | 52.70 |
+| RF-DETR Seg Nano, FP32 | 31.5 ms | 33.4 ms | 52.93 | 52.93 |
+| RF-DETR Seg Small, FP16 | 31.4 ms | 41.3 ms | 54.54 | 54.69 |
+| RF-DETR Seg Small, FP32 | 39.8 ms | 38.3 ms | 54.72 | 54.72 |
+| YOLO26n-seg, FP16 | 24.8 ms | 38.9 ms | 43.85 | 43.88 |
+| YOLO26n-seg, FP32 | 24.3 ms | 38.8 ms | 43.96 | 43.96 |
+| Sparrow Seg, FP16 | 46.0 ms | 110 ms | 43.95 | 43.86 |
+| Sparrow Seg, FP32 | 47.8 ms | 105 ms | 43.91 | 43.91 |
+| MediaPipe Selfie | 13.4 ms | 12.7 ms |  |  |
+
+### Video test
+
+Each cell is the total lag, then the share of the time the result on screen was under 100 ms old. Accuracy gives the model unlimited time. A result can only appear at a screen update, so the ROG's 60 updates a second add more lag than the Mac's 120. Each setting ran once, so small differences between neighboring cells may not mean anything. The files also hold the jumps, live scores and the timing of every result.
+
+#### MacBook Pro 16" M2 Max
+
+Files: [FP16](results/2026-12-21-macbook-pro-16-m2-max-chrome159-video-test-fp16.json), [FP32](results/2026-12-21-macbook-pro-16-m2-max-chrome159-video-test-fp32.json). One frame of the load costs about 3.5 ms (Light), 7.3 to 8.0 ms (Medium) and 14 ms (Heavy). The screen updated 120 times a second.
+
+Boxes, scored on DanceTrack:
+
+| Model | Accuracy | GPU free | Light | Medium | Heavy |
+| --- | --- | --- | --- | --- | --- |
+| RF-DETR Nano, FP16 | 72.1 | 50.0 ms, 76% | 91.6 ms, 19% | 83.3 ms, 28% | 171 ms, 0% |
+| RF-DETR Nano, FP32 | 72.2 | 58.3 ms, 63% | 100 ms, 10% | 99.9 ms, 19% | 178 ms, 0% |
+| RF-DETR Small, FP16 | 77.5 | 58.3 ms, 61% | 116 ms, 2% | 100.0 ms, 10% | 209 ms, 0% |
+| RF-DETR Small, FP32 | 77.4 | 66.6 ms, 46% | 109 ms, 4% | 109 ms, 2% | 250 ms, 0% |
+| RF-DETR Medium, FP16 | 79.0 | 66.6 ms, 73% | 117 ms, 7% | 108 ms, 3% | 242 ms, 0% |
+| RF-DETR Medium, FP32 | 79.1 | 99.9 ms, 9% | 116 ms, 2% | 133 ms, 0% | 283 ms, 0% |
+| YOLO26n, FP16 | 60.4 | 58.3 ms, 89% | 50.0 ms, 74% | 74.9 ms, 49% | 114 ms, 3% |
+| YOLO26n, FP32 | 60.5 | 50.0 ms, 92% | 91.2 ms, 43% | 75.0 ms, 47% | 109 ms, 3% |
+| Sparrow, FP16 | 64.1 | 100.0 ms, 13% | 100.0 ms, 11% | 108 ms, 6% | 221 ms, 0% |
+| Sparrow, FP32 | 64.3 | 99.9 ms, 11% | 100.0 ms, 14% | 108 ms, 6% | 218 ms, 0% |
+| MediaPipe Object Detector | 38.4 | 58.3 ms, 67% | 104 ms, 7% | 118 ms, 5% | 137 ms, 0% |
+
+Outlines, scored on MOTS20:
+
+| Model | Accuracy | GPU free | Light | Medium | Heavy |
+| --- | --- | --- | --- | --- | --- |
+| RF-DETR Seg Nano, FP16 | 80.2 | 50.6 ms, 84% | 75.0 ms, 58% | 91.6 ms, 22% | 208 ms, 0% |
+| RF-DETR Seg Nano, FP32 | 80.3 | 74.9 ms, 65% | 83.2 ms, 44% | 107 ms, 13% | 233 ms, 0% |
+| RF-DETR Seg Small, FP16 | 81.6 | 74.9 ms, 62% | 82.3 ms, 44% | 92.2 ms, 15% | 241 ms, 0% |
+| RF-DETR Seg Small, FP32 | 81.7 | 83.3 ms, 32% | 91.7 ms, 22% | 110 ms, 1% | 242 ms, 0% |
+| YOLO26n-seg, FP16 | 82.4 | 50.8 ms, 86% | 58.6 ms, 65% | 66.7 ms, 58% | 126 ms, 0% |
+| YOLO26n-seg, FP32 | 82.3 | 51.6 ms, 86% | 59.0 ms, 77% | 59.3 ms, 76% | 133 ms, 0% |
+| Sparrow Seg, FP16 | 83.3 | 91.7 ms, 21% | 91.6 ms, 17% | 96.2 ms, 11% | 217 ms, 0% |
+| Sparrow Seg, FP32 | 83.3 | 91.7 ms, 19% | 92.0 ms, 15% | 96.4 ms, 13% | 201 ms, 0% |
+| MediaPipe Selfie | 53.7 | 33.3 ms, 96% | 33.3 ms, 94% | 33.3 ms, 92% | 41.4 ms, 89% |
+
+#### ROG Flow X16, RTX 4070 Laptop
+
+Files: [FP16](results/2026-12-21-rog-flow-x16-rtx-4070-laptop-chrome159-video-test-fp16.json), [FP32](results/2026-12-21-rog-flow-x16-rtx-4070-laptop-chrome159-video-test-fp32.json). One frame of the load costs about 2.5 ms (Light), 5.2 to 5.9 ms (Medium) and 8.4 ms (Heavy). The screen updated 60 times a second.
+
+Boxes, scored on DanceTrack:
+
+| Model | Accuracy | GPU free | Light | Medium | Heavy |
+| --- | --- | --- | --- | --- | --- |
+| RF-DETR Nano, FP16 | 72.2 | 83.2 ms, 36% | 83.2 ms, 40% | 83.2 ms, 30% | 117 ms, 3% |
+| RF-DETR Nano, FP32 | 72.2 | 83.2 ms, 33% | 83.2 ms, 36% | 83.2 ms, 33% | 116 ms, 0% |
+| RF-DETR Small, FP16 | 77.4 | 116 ms, 3% | 116 ms, 3% | 117 ms, 1% | 133 ms, 0% |
+| RF-DETR Small, FP32 | 77.3 | 117 ms, 1% | 117 ms, 1% | 131 ms, 1% | 133 ms, 0% |
+| RF-DETR Medium, FP16 | 79.0 | 117 ms, 0% | 133 ms, 0% | 133 ms, 0% | 150 ms, 0% |
+| RF-DETR Medium, FP32 | 79.1 | 117 ms, 0% | 133 ms, 0% | 133 ms, 0% | 150 ms, 0% |
+| YOLO26n, FP16 | 60.3 | 83.2 ms, 37% | 83.2 ms, 44% | 83.2 ms, 41% | 83.2 ms, 26% |
+| YOLO26n, FP32 | 60.5 | 83.2 ms, 33% | 83.2 ms, 36% | 83.2 ms, 34% | 83.2 ms, 21% |
+| Sparrow, FP16 | 64.1 | 167 ms, 0% | 167 ms, 0% | 167 ms, 0% | 167 ms, 0% |
+| Sparrow, FP32 | 64.3 | 167 ms, 0% | 166 ms, 0% | 167 ms, 0% | 183 ms, 0% |
+| MediaPipe Object Detector | 33.8 | 66.6 ms, 53% | 66.5 ms, 75% | 66.5 ms, 79% | 66.5 ms, 70% |
+
+Outlines, scored on MOTS20:
+
+| Model | Accuracy | GPU free | Light | Medium | Heavy |
+| --- | --- | --- | --- | --- | --- |
+| RF-DETR Seg Nano, FP16 | 80.0 | 99.9 ms, 11% | 99.9 ms, 12% | 99.9 ms, 9% | 117 ms, 0% |
+| RF-DETR Seg Nano, FP32 | 80.3 | 99.8 ms, 12% | 99.9 ms, 12% | 100.0 ms, 5% | 117 ms, 0% |
+| RF-DETR Seg Small, FP16 | 81.6 | 99.9 ms, 7% | 99.9 ms, 6% | 117 ms, 2% | 133 ms, 0% |
+| RF-DETR Seg Small, FP32 | 81.7 | 99.9 ms, 5% | 116 ms, 4% | 117 ms, 0% | 117 ms, 0% |
+| YOLO26n-seg, FP16 | 82.4 | 99.9 ms, 9% | 99.9 ms, 11% | 99.9 ms, 12% | 100 ms, 4% |
+| YOLO26n-seg, FP32 | 82.3 | 116 ms, 1% | 99.9 ms, 5% | 99.9 ms, 7% | 116 ms, 1% |
+| Sparrow Seg, FP16 | 83.3 | 167 ms, 0% | 167 ms, 0% | 166 ms, 0% | 183 ms, 0% |
+| Sparrow Seg, FP32 | 83.3 | 183 ms, 0% | 167 ms, 0% | 167 ms, 0% | 183 ms, 0% |
+| MediaPipe Selfie | 53.3 | 49.8 ms, 91% | 49.8 ms, 91% | 49.8 ms, 90% | 50.0 ms, 85% |
+
 ### Adding your results
 
 1. Run the full test as described above and press **Save to results folder**. It writes `results/<date>-<machine>-<browser>-<test>.json`, for example `2026-12-21-rog-flow-x16-chrome159-photo-test.json`. The video test runs one precision at a time, so its files end in `-video-test-fp16` or `-video-test-fp32`. Save each run before starting the next.
 2. Photo test files from before the video test have no `-photo-test` ending. Both kinds are fine.
 3. Add a `hardware` block at the top with what the browser cannot see: the exact machine, GPU core count or GPU model, memory, OS, browser version, and whether it was plugged in. Leave the measured values as they are.
-4. Add your rows to the table above, linking the machine name to your file, and open a pull request. Only results whose accuracy matches are accepted.
+4. Add your numbers to the tables above, linking to your files, and open a pull request. Only results whose RF-DETR box accuracy matches in the photo test are accepted.
 
 ## Live preview
 
