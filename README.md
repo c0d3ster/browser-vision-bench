@@ -35,6 +35,8 @@ npm start
 
 `setup.py` downloads Roboflow's official weights, exports them to ONNX, and fetches COCO's annotations and 500 of its images. It skips anything that is already there, so it is safe to run again. `--skip-coco` sets up speed only.
 
+`npm start` opens the page in your default browser. If that is not Chrome, run `BROWSER=chrome npm start` on Windows (Git Bash), or open the printed address in Chrome yourself.
+
 ## Running it
 
 1. Plug the laptop in, close other apps and keep the tab in front.
@@ -66,6 +68,12 @@ Speed is the median time from a decoded 720x1280 photo to finished boxes. The re
 | | | | Small, FP32 | 35.5 ms | 93 ms | 37.7 ms | 32.7 ms | 56.52 |
 | | | | Medium, FP16 | 33.9 ms | 85 ms | 36.7 ms | 30.5 ms | 58.42 |
 | | | | Medium, FP32 | 44.4 ms | 120 ms | 47.0 ms | 41.0 ms | 58.44 |
+| [ROG Flow X16](results/2026-12-21-rtx-4070-laptop-chrome159.json) | RTX 4070 Laptop | Chrome 159 | Nano, FP16 | 29.6 ms | 39 ms | 37.5 ms | 26.4 ms | 51.99 |
+| | | | Nano, FP32 | 23.1 ms | 52 ms | 27.8 ms | 20.0 ms | 52.13 |
+| | | | Small, FP16 | 34.2 ms | 67 ms | 40.0 ms | 28.8 ms | 56.50 |
+| | | | Small, FP32 | 34.0 ms | 93 ms | 38.6 ms | 28.6 ms | 56.52 |
+| | | | Medium, FP16 | 42.2 ms | 85 ms | 50.1 ms | 35.7 ms | 58.29 |
+| | | | Medium, FP32 | 39.6 ms | 120 ms | 45.4 ms | 33.1 ms | 58.44 |
 
 ### Adding your results
 
