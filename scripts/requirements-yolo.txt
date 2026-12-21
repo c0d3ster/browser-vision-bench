@@ -1,0 +1,3 @@
+# AGPL-3.0, or a paid Ultralytics license. Only needed for the YOLO26 rows.
+ultralytics==8.4.247
+onnxslim==0.1.101

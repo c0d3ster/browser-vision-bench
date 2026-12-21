@@ -4,3 +4,5 @@ dist
 .cache
 public/models
 public/data
+__pycache__
+.pytest_cache

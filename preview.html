@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Live preview, browser-vision-bench</title>
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <main class="wide">
+      <nav><a href="/">Photo test</a><a href="/live.html">Video test</a><a href="/preview.html" aria-current="page">Live preview</a></nav>
+      <header>
+        <h1>Live preview</h1>
+        <p>See how a model feels on your own camera while the GPU is busy. Nothing here is scored or saved, and the camera picture stays on this machine.</p>
+      </header>
+      <p id="warning" class="warning" role="alert" hidden></p>
+      <section class="controls">
+        <fieldset class="pickers">
+          <legend>Model</legend>
+          <label><span>Model</span><select id="model"></select></label>
+          <label><span>Precision</span><select id="precision"><option value="fp16">FP16</option><option value="fp32">FP32</option></select></label>
+          <label><span>Video</span><select id="source"><option value="camera">Camera</option></select></label>
+          <label id="file-row" hidden><span>File</span><input id="file" type="file" accept="video/*" /></label>
+        </fieldset>
+        <fieldset class="pickers grow">
+          <legend>Picture</legend>
+          <label><span>View</span><select id="view"><option value="plain">Plain</option><option value="people" selected>On people</option><option value="background">Behind people</option></select></label>
+          <label class="slider"><span>GPU load</span><input id="steps" type="range" min="0" step="4" list="levels" /><output id="steps-label"></output></label>
+          <datalist id="levels"></datalist>
+          <label class="slider"><span>Extra delay</span><input id="delay" type="range" min="0" max="500" step="10" value="0" /><output id="delay-label">None</output></label>
+        </fieldset>
+        <fieldset class="pickers">
+          <legend>What counts as</legend>
+          <label><span>Real time</span>under <input id="real-time-ms" type="number" min="1" max="2000" step="5" /> ms old</label>
+          <label><span>Jump</span>over <input id="jump-ms" type="number" min="1" max="2000" step="5" /> ms with no update</label>
+          <button id="use-limit" type="button" disabled>Use what I see now as real time</button>
+        </fieldset>
+        <div class="actions">
+          <button id="start" type="button" class="primary">Start</button>
+          <button id="stop" type="button" hidden>Stop</button>
+        </div>
+      </section>
+      <section class="progress">
+        <p id="status" aria-live="polite">Press Start. The browser will ask to use your camera.</p>
+        <dl class="stats">
+          <div><dt>Total lag</dt><dd id="lag">-</dd></div>
+          <div><dt>Real time</dt><dd id="real-time">-</dd></div>
+          <div><dt>Jumps, last 10 s</dt><dd id="jumps">-</dd></div>
+          <div><dt>Results</dt><dd id="results">-</dd></div>
+          <div><dt>Load drew</dt><dd id="load-rate">-</dd></div>
+          <div><dt>GPU used</dt><dd id="gpu">-</dd></div>
+        </dl>
+        <p class="note">To find your own limit, pick a fast model, move around and raise the extra delay until it bothers you. Go back one step, then press <b>Use what I see now as real time</b>. The video test uses the same limit.</p>
+        <canvas id="stage" hidden></canvas>
+      </section>
+    </main>
+    <script type="module" src="/src/live/preview.ts"></script>
+  </body>
+</html>

@@ -3,27 +3,29 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>browser-vision-bench</title>
+    <title>Photo test, browser-vision-bench</title>
     <link rel="icon" href="data:," />
   </head>
   <body>
     <main>
+      <nav><a href="/" aria-current="page">Photo test</a><a href="/live.html">Video test</a><a href="/preview.html">Live preview</a></nav>
       <header>
         <h1>Browser vision bench</h1>
-        <p>Repeats the RF-DETR browser test from <a href="https://github.com/roboflow/rf-detr/issues/1024" target="_blank" rel="noreferrer">rf-detr #1024</a> on this machine.</p>
+        <p>How fast and accurate each model is on one photo at a time. The RF-DETR box rows repeat the test from <a href="https://github.com/roboflow/rf-detr/issues/1024" target="_blank" rel="noreferrer">rf-detr #1024</a>.</p>
       </header>
       <section class="machine" aria-live="polite">
         <div><span>GPU used</span><strong id="gpu">Shown after the first run</strong></div>
-        <label><span>Machine name</span><input id="machine" type="text" placeholder="ROG Flow X16, RTX 4060" autocomplete="off" /></label>
+        <label><span>Machine name</span><input id="machine" type="text" placeholder="ROG Flow X16, RTX 4070 Laptop" autocomplete="off" /></label>
       </section>
       <p id="warning" class="warning" role="alert" hidden></p>
       <section class="controls">
-        <fieldset id="models"><legend>Models</legend></fieldset>
+        <fieldset id="models"><legend>Boxes</legend></fieldset>
+        <fieldset id="outline-models"><legend>Outlines</legend></fieldset>
         <fieldset id="precisions"><legend>Precision</legend></fieldset>
         <fieldset>
           <legend>Tests</legend>
           <label><input type="checkbox" id="speed" checked /> Speed</label>
-          <label><input type="checkbox" id="accuracy" checked /> Accuracy, 500 images</label>
+          <label><input type="checkbox" id="accuracy" checked /> Box accuracy, 500 images</label>
           <label><input type="checkbox" id="cpu" /> Also on the CPU (slow)</label>
         </fieldset>
         <div class="actions">
@@ -45,10 +47,10 @@
             <tbody id="rows"></tbody>
           </table>
         </div>
-        <p class="note">Speed is the median time from decoded photo to finished boxes. Accuracy is COCO mAP@50:95, and it should match the published number on any machine. Speed should not.</p>
+        <p class="note">Speed is the median time from decoded photo to finished boxes or outlines. Accuracy is COCO mAP@50:95, and it should match the published number on any machine. Speed should not.</p>
         <div class="actions">
           <button id="copy" type="button" disabled>Copy as Markdown</button>
-          <button id="download" type="button" disabled>Download JSON</button>
+          <button id="save" type="button" disabled>Save to results folder</button>
         </div>
       </section>
       <section id="preview" class="preview" hidden>

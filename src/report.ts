@@ -1,37 +1,38 @@
 import type { CocoScore } from './lib/coco'
-import { type Backend, MAP_TOLERANCE, type Model, PUBLISHED, type Precision, type Published } from './models'
+import { MAP_TOLERANCE, PUBLISHED, type Published, type Target, targetLabel } from './models'
 import type { SpeedSettings, SpeedSummary } from './runner'
 import type { GpuInfo } from './worker/messages'
 
-export type Row = {
-  model: Model
-  precision: Precision
-  backend: Backend
+export const RUNTIMES = 'onnxruntime-web 1.31.1, MediaPipe tasks-vision 1.5.0'
+
+export type Row = Target & {
   speed?: SpeedSummary
   accuracy?: CocoScore
   error?: string
+  /** The GPU this model's runtime opened. */
+  gpu?: GpuInfo
 }
 
 export type Report = {
   machine: string
-  gpu: GpuInfo | null
   settings: SpeedSettings
   rows: Row[]
   /** The tab was hidden during the run, which lets the browser slow it down. */
   wasHidden: boolean
 }
 
-/** The published numbers are WebGPU only. */
+/** The published speeds are WebGPU only. */
 export const publishedFor = ({ model, precision, backend }: Row): Published | null =>
-  backend === 'webgpu' ? PUBLISHED[model.id][precision] : null
+  backend === 'webgpu' ? (PUBLISHED[model.id]?.[precision] ?? null) : null
+
+/** Accuracy does not depend on what ran the model. */
+export const publishedMap = ({ model, precision }: Row): number | undefined => PUBLISHED[model.id]?.[precision]?.map
 
 export const accuracyMatches = (row: Row): boolean | null => {
-  if (!row.accuracy) return null
-  return Math.abs(row.accuracy.map - PUBLISHED[row.model.id][row.precision].map) <= MAP_TOLERANCE
+  const published = publishedMap(row)
+  if (!row.accuracy || published === undefined) return null
+  return Math.abs(row.accuracy.map - published) <= MAP_TOLERANCE
 }
-
-export const rowLabel = ({ model, precision, backend }: Row): string =>
-  `${model.label}, ${precision.toUpperCase()}${backend === 'wasm' ? ', CPU' : ''}`
 
 export const formatMs = (value: number | undefined): string => (value === undefined ? '' : `${value < 100 ? value.toFixed(1) : value.toFixed(0)} ms`)
 
@@ -41,13 +42,16 @@ export const gpuName = (gpu: GpuInfo | null): string => {
   return name || 'Unknown'
 }
 
+/** Every GPU that ran, since ONNX Runtime and MediaPipe could open different ones. */
+export const gpuNames = (rows: readonly { gpu?: GpuInfo }[]): string => [...new Set(rows.flatMap(({ gpu }) => (gpu ? [gpuName(gpu)] : [])))].join(' and ') || gpuName(null)
+
 const matchLabel = (row: Row): string => {
   const matches = accuracyMatches(row)
   if (matches === null) return ''
   return matches ? 'yes' : 'no'
 }
 
-export const toMarkdown = ({ machine, gpu, settings, rows, wasHidden }: Report): string => {
+export const toMarkdown = ({ machine, settings, rows, wasHidden }: Report): string => {
   const header = [
     '| Model | Speed | Published (base M3) | 95th percentile | Model only | mAP@50:95 | Published | Match |',
     '| --- | --- | --- | --- | --- | --- | --- | --- |',
@@ -55,13 +59,13 @@ export const toMarkdown = ({ machine, gpu, settings, rows, wasHidden }: Report):
   const lines = rows.map((row) => {
     const published = publishedFor(row)
     const cells = [
-      rowLabel(row),
+      targetLabel(row),
       row.error ? `failed: ${row.error}` : formatMs(row.speed?.ms),
       published ? `${published.ms} ms` : '',
       formatMs(row.speed?.p95),
       formatMs(row.speed?.modelMs),
       row.accuracy?.map.toFixed(2) ?? '',
-      row.accuracy ? PUBLISHED[row.model.id][row.precision].map.toFixed(2) : '',
+      row.accuracy ? (publishedMap(row)?.toFixed(2) ?? '') : '',
       matchLabel(row),
     ]
     return `| ${cells.join(' | ')} |`
@@ -71,11 +75,11 @@ export const toMarkdown = ({ machine, gpu, settings, rows, wasHidden }: Report):
     ...header,
     ...lines,
     '',
-    `Machine: ${machine || 'not named'}. GPU: ${gpuName(gpu)}. Browser: ${navigator.userAgent}. onnxruntime-web 1.31.1.`,
-    `Speed: median of ${sessions} fresh session${sessions === 1 ? '' : 's'}, ${warmup} warmup and ${runs} timed runs each, from decoded 720x1280 photo to finished boxes.`,
+    `Machine: ${machine || 'not named'}. GPU: ${gpuNames(rows)}. Browser: ${navigator.userAgent}. ${RUNTIMES}.`,
+    `Speed: median of ${sessions} fresh session${sessions === 1 ? '' : 's'}, ${warmup} warmup and ${runs} timed runs each, from decoded 720x1280 photo to finished boxes or outlines. Model only leaves out resizing and decoding, except for MediaPipe, which resizes inside its own call.`,
     ...(wasHidden ? ['The tab was hidden during this run, so the speeds may be too slow.'] : []),
   ].join('\n')
 }
 
 export const toJson = (report: Report): string =>
-  JSON.stringify({ ...report, userAgent: navigator.userAgent, runtime: 'onnxruntime-web 1.31.1', date: new Date().toISOString() }, null, 2)
+  JSON.stringify({ ...report, userAgent: navigator.userAgent, runtime: RUNTIMES, date: new Date().toISOString() }, null, 2)

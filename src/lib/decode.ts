@@ -4,6 +4,8 @@ export type Detection = {
   score: number
   /** COCO category id. The official checkpoints use the sparse ids directly. */
   classId: number
+  /** Which of the model's outputs this came from, to look up its mask. */
+  query?: number
 }
 
 type DecodeInput = {
@@ -27,7 +29,8 @@ export const decode = ({ boxes, logits, width, height, threshold }: DecodeInput)
   for (let i = 0; i < logits.length; i++) if (logits[i] > cutoff) kept.push(i)
   kept.sort((a, b) => logits[b] - logits[a] || a - b)
   return kept.slice(0, queries).map((index) => {
-    const at = Math.floor(index / classes) * 4
+    const query = Math.floor(index / classes)
+    const at = query * 4
     const halfWidth = boxes[at + 2] / 2
     const halfHeight = boxes[at + 3] / 2
     const clampX = (value: number): number => Math.min(width, Math.max(0, value * width))
@@ -41,6 +44,7 @@ export const decode = ({ boxes, logits, width, height, threshold }: DecodeInput)
       ],
       score: 1 / (1 + Math.exp(-logits[index])),
       classId: index % classes,
+      query,
     }
   })
 }

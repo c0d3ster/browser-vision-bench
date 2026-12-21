@@ -1,15 +1,13 @@
 /// <reference lib="webworker" />
-import * as ort from 'onnxruntime-web/webgpu'
 import { type ImageDetections, scoreCoco } from '../lib/coco'
-import { type Detection, decode } from '../lib/decode'
-import { type Pixels, preprocess } from '../lib/preprocess'
+import type { Pixels } from '../lib/preprocess'
+import { type Pass, openEngine } from './engine'
 import { usedGpu, watchGpu } from './gpu'
-import type { AccuracyRequest, AccuracyResult, Job, SpeedRequest, SpeedResult, Timings, WorkerRequest, WorkerResponse } from './messages'
+import type { AccuracyRequest, AccuracyResult, SpeedRequest, SpeedResult, Timings, WorkerRequest, WorkerResponse } from './messages'
 
 const PREVIEW_THRESHOLD = 0.5
 // Keeps the whole precision-recall curve, like RF-DETR's own COCO scoring.
 const COCO_THRESHOLD = 0.001
-const WASM_THREADS = 4
 
 const post = (message: WorkerResponse): void => self.postMessage(message)
 
@@ -25,46 +23,15 @@ const loadPixels = async (url: string): Promise<Pixels> => {
   return { data: context.getImageData(0, 0, width, height).data, width, height }
 }
 
-const openSession = async ({ modelUrl, backend }: Job): Promise<ort.InferenceSession> => {
-  ort.env.logLevel = 'error'
-  if (backend === 'wasm') ort.env.wasm.numThreads = self.crossOriginIsolated ? WASM_THREADS : 1
-  const response = await fetch(modelUrl)
-  // The dev server answers a missing file with the page's HTML.
-  if (!response.ok || response.headers.get('content-type')?.includes('text/html')) {
-    throw new Error(`Model not found: ${modelUrl}. Run: python scripts/setup.py`)
-  }
-  // Only one provider is named, so the runtime fails instead of quietly moving the whole model to the CPU.
-  return ort.InferenceSession.create(await response.arrayBuffer(), { executionProviders: [backend] })
-}
-
-type Pass = { detections: Detection[]; preprocessMs: number; modelMs: number; decodeMs: number; totalMs: number }
-
-/** One full pass, timed from decoded pixels to finished boxes. */
-const detect = async (session: ort.InferenceSession, pixels: Pixels, inputSize: number, threshold: number): Promise<Pass> => {
-  const start = performance.now()
-  const input = new ort.Tensor('float32', preprocess(pixels, inputSize), [1, 3, inputSize, inputSize])
-  const prepared = performance.now()
-  const { dets, labels } = await session.run({ input })
-  const ran = performance.now()
-  const detections = decode({
-    boxes: dets.data as Float32Array,
-    logits: labels.data as Float32Array,
-    width: pixels.width,
-    height: pixels.height,
-    threshold,
-  })
-  const end = performance.now()
-  return { detections, preprocessMs: prepared - start, modelMs: ran - prepared, decodeMs: end - ran, totalMs: end - start }
-}
-
-const runSpeed = async (request: SpeedRequest): Promise<SpeedResult> => {
-  const [pixels, session] = await Promise.all([loadPixels(request.imageUrl), openSession(request)])
-  const { warmup, runs, inputSize } = request
+/** Times full passes, from decoded pixels to finished boxes or outlines. */
+const runSpeed = async ({ target, imageUrl, warmup, runs }: SpeedRequest): Promise<SpeedResult> => {
+  const [pixels, engine] = await Promise.all([loadPixels(imageUrl), openEngine(target)])
   const timings: Timings = { total: [], preprocess: [], model: [], decode: [] }
-  let detections: Detection[] = []
+  const settings = { threshold: PREVIEW_THRESHOLD, cutoff: target.model.cutoff }
+  let last: Pass | null = null
   for (let i = 0; i < warmup + runs; i++) {
-    const pass = await detect(session, pixels, inputSize, PREVIEW_THRESHOLD)
-    detections = pass.detections
+    const pass = await engine.detect({ pixels }, settings)
+    last = pass
     if (i >= warmup) {
       timings.total.push(pass.totalMs)
       timings.preprocess.push(pass.preprocessMs)
@@ -73,20 +40,22 @@ const runSpeed = async (request: SpeedRequest): Promise<SpeedResult> => {
     }
     if (i % 10 === 9) post({ type: 'progress', done: i + 1, total: warmup + runs, stage: i < warmup ? 'warming up' : 'timing' })
   }
-  await session.release()
-  return { kind: 'speed', timings, detections, gpu: usedGpu() }
+  await engine.close()
+  if (!last) throw new Error('Nothing was timed')
+  return { kind: 'speed', timings, pass: last, gpu: usedGpu() }
 }
 
-const runAccuracy = async (request: AccuracyRequest): Promise<AccuracyResult> => {
-  const session = await openSession(request)
+const runAccuracy = async ({ target, images, truths }: AccuracyRequest): Promise<AccuracyResult> => {
+  const engine = await openEngine(target)
   const results: ImageDetections[] = []
-  for (const { id, url } of request.images) {
-    const { detections } = await detect(session, await loadPixels(url), request.inputSize, COCO_THRESHOLD)
+  for (const { id, url } of images) {
+    // Nothing can be this sure, so no time goes into outlines that this score does not use.
+    const { detections } = await engine.detect({ pixels: await loadPixels(url) }, { threshold: COCO_THRESHOLD, cutoff: 2 })
     results.push({ imageId: id, detections })
-    if (results.length % 10 === 0) post({ type: 'progress', done: results.length, total: request.images.length, stage: 'scoring' })
+    if (results.length % 10 === 0) post({ type: 'progress', done: results.length, total: images.length, stage: 'scoring' })
   }
-  await session.release()
-  return { kind: 'accuracy', score: scoreCoco(results, request.truths), images: results.length, gpu: usedGpu() }
+  await engine.close()
+  return { kind: 'accuracy', score: scoreCoco(results, truths), images: results.length, gpu: usedGpu() }
 }
 
 watchGpu()

@@ -1,6 +1,6 @@
 import type { CocoScore, Truth } from '../lib/coco'
-import type { Detection } from '../lib/decode'
-import type { Backend, Precision } from '../models'
+import type { Target } from '../models'
+import type { Pass } from './engine'
 
 export type GpuInfo = {
   vendor: string
@@ -14,22 +14,24 @@ export type GpuInfo = {
 
 export type Timings = { total: number[]; preprocess: number[]; model: number[]; decode: number[] }
 
-export type Job = {
-  modelUrl: string
-  inputSize: number
-  precision: Precision
-  backend: Backend
-}
-
-export type SpeedRequest = Job & { kind: 'speed'; imageUrl: string; warmup: number; runs: number }
-export type AccuracyRequest = Job & { kind: 'accuracy'; images: { id: number; url: string }[]; truths: Truth[] }
+export type SpeedRequest = { kind: 'speed'; target: Target; imageUrl: string; warmup: number; runs: number }
+export type AccuracyRequest = { kind: 'accuracy'; target: Target; images: { id: number; url: string }[]; truths: Truth[] }
 export type WorkerRequest = SpeedRequest | AccuracyRequest
 
-export type SpeedResult = { kind: 'speed'; timings: Timings; detections: Detection[]; gpu: GpuInfo | null }
+export type SpeedResult = { kind: 'speed'; timings: Timings; pass: Pass; gpu: GpuInfo | null }
 export type AccuracyResult = { kind: 'accuracy'; score: CocoScore; images: number; gpu: GpuInfo | null }
 export type WorkerResult = SpeedResult | AccuracyResult
 
 export type WorkerResponse =
   | { type: 'progress'; done: number; total: number; stage: string }
   | { type: 'result'; result: WorkerResult }
+  | { type: 'error'; message: string }
+
+export type LiveRequest =
+  | { type: 'open'; target: Target }
+  | { type: 'frame'; id: number; frame: VideoFrame | ImageBitmap; width: number; height: number; cutoff: number }
+
+export type LiveResponse =
+  | { type: 'ready'; gpu: GpuInfo | null }
+  | { type: 'result'; id: number; pass: Pass }
   | { type: 'error'; message: string }
