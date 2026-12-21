@@ -190,6 +190,8 @@ Speed is the median, measured the same way as above. Selfie finds no boxes, so i
 | Sparrow Seg, FP32 | 47.8 ms | 105 ms | 43.91 | 43.91 |
 | MediaPipe Selfie | 13.4 ms | 12.7 ms |  |  |
 
+The Sparrow rows above used Sparrow 1.0.5, with FP16 converted by this repo. Setup now installs 1.2.2 and uses Sparrow's own FP16 export, which keeps its large averages in FP32. On the RTX 4070 laptop that scored 43.92 box mAP in FP16 and 43.91 in FP32, for both Sparrow and Sparrow Seg ([results](results/2026-12-21-rog-flow-x16-rtx-4070-laptop-sparrow-1-2-2-chrome159-photo-test.json)). The laptop was in use during that run, so its speeds are not listed.
+
 ### Video test
 
 Each cell is the total lag, then the share of the time the result on screen was under 100 ms old. Accuracy gives the model unlimited time. A result can only appear at a screen update, so a faster screen means less lag. Both machines ran at 120 Hz. Each setting ran once, so small differences between neighboring cells may not mean anything. The files also hold the jumps, live scores and the timing of every result.
