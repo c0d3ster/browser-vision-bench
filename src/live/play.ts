@@ -44,6 +44,8 @@ type LoopOptions = {
   signal: AbortSignal
   /** Holds every result back by this much, to find out how much lag people notice. */
   extraDelay?: () => number
+  /** Asked for every frame, so it can change while playing. The model's own cutoff if left out. */
+  cutoff?: () => number
   isDone?: (now: number) => boolean
   onFrame?: (frame: Frame) => void
   /** Called once a result is on screen. */
@@ -64,7 +66,7 @@ export const warmUp = async (detector: Detector, video: HTMLVideoElement, signal
  * Plays the video in real time and runs the model on the newest frame whenever it is free, as with a camera. Frames
  * that arrive while it is busy are skipped.
  */
-export const runLoop = async ({ video, stage, detector, signal, extraDelay, isDone, onFrame, onShown, onDraw }: LoopOptions): Promise<void> => {
+export const runLoop = async ({ video, stage, detector, signal, extraDelay, cutoff, isDone, onFrame, onShown, onDraw }: LoopOptions): Promise<void> => {
   const state: { newest: Frame | null; used: Frame | null; isBusy: boolean; hasNewFrame: boolean; ready: (Finished & { finishedAt: number })[]; failure: unknown; isOver: boolean; inFlight: Promise<void> } =
     { newest: null, used: null, isBusy: false, hasNewFrame: false, ready: [], failure: null, isOver: false, inFlight: Promise.resolve() }
 
@@ -75,7 +77,7 @@ export const runLoop = async ({ video, stage, detector, signal, extraDelay, isDo
     state.used = newest
     const start = performance.now()
     try {
-      const { detections, mask, totalMs, modelMs } = await detector.detect(new VideoFrame(video), video.videoWidth, video.videoHeight)
+      const { detections, mask, totalMs, modelMs } = await detector.detect(new VideoFrame(video), video.videoWidth, video.videoHeight, cutoff?.())
       const finishedAt = performance.now()
       state.ready.push({ result: { detections, mask }, arrivedAt: newest.at, finishedAt, round: finishedAt - start, worker: totalMs, model: modelMs })
     } catch (error) {

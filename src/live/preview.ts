@@ -33,6 +33,8 @@ const ui = {
   levels: element('levels'),
   delay: element<HTMLInputElement>('delay'),
   delayLabel: element('delay-label'),
+  cutoff: element<HTMLInputElement>('cutoff'),
+  cutoffLabel: element('cutoff-label'),
   useLimit: element<HTMLButtonElement>('use-limit'),
   start: element<HTMLButtonElement>('start'),
   stop: element<HTMLButtonElement>('stop'),
@@ -55,6 +57,7 @@ let typicalWorstAge = 0
 
 const steps = (): number => Number(ui.steps.value)
 const extraDelay = (): number => Number(ui.delay.value)
+const cutoff = (): number => Number(ui.cutoff.value)
 
 const target = (): Target => {
   const model = MODELS.find(({ id }) => id === ui.model.value) ?? MODELS[0]
@@ -67,11 +70,22 @@ const showSteps = (): void => {
   ui.stepsLabel.textContent = [level ? level[0].toUpperCase() + level.slice(1) : `${steps()} steps`, cost].filter(Boolean).join(', ')
 }
 
+const showCutoff = (): void => {
+  ui.cutoffLabel.textContent = `${cutoff().toFixed(2)}${cutoff() === target().model.cutoff ? ', default' : ''}`
+}
+
+const resetCutoff = (): void => {
+  ui.cutoff.value = String(target().model.cutoff)
+  showCutoff()
+}
+
 const applyPicture = (): void => {
   showSteps()
+  showCutoff()
   if (!stage) return
   stage.view = ui.view.value as View
   stage.steps = steps()
+  stage.cutoff = cutoff()
 }
 
 const openSource = async (): Promise<HTMLVideoElement> => {
@@ -146,14 +160,14 @@ const runSession = async (chosen: Target, signal: AbortSignal): Promise<void> =>
     await detector.open()
     if (detector.gpu) showGpu(detector.gpu)
     await warmUp(detector, video, signal)
-    stage.reset(video.videoWidth, video.videoHeight, steps(), chosen.model.cutoff)
+    stage.reset(video.videoWidth, video.videoHeight, steps(), cutoff())
     applyPicture()
     ui.canvas.hidden = false
     // People expect a camera to act like a mirror.
     ui.canvas.classList.toggle('mirrored', video.srcObject !== null)
     video.loop = true
     ui.status.textContent = `${targetLabel(chosen)}: running`
-    await runLoop({ video, stage, detector, signal, extraDelay, ...trackNumbers() })
+    await runLoop({ video, stage, detector, signal, extraDelay, cutoff, ...trackNumbers() })
   } catch (error) {
     if (!isStopped(error)) warn(error instanceof Error ? error.message : String(error))
   } finally {
@@ -219,6 +233,10 @@ ui.levels.append(...LOAD_LEVELS.map((level) => new Option(level, String(LOAD_STE
 ui.steps.max = String(MAX_STEPS)
 ui.steps.value = String(LOAD_STEPS.medium)
 showSteps()
+resetCutoff()
+// Runs before the restart below, so the new model starts with its own cutoff.
+ui.model.addEventListener('change', resetCutoff)
+ui.cutoff.addEventListener('input', applyPicture)
 ;[ui.model, ui.precision, ui.source, ui.file].forEach((input) => input.addEventListener('change', restart))
 ui.view.addEventListener('change', applyPicture)
 ui.delay.addEventListener('input', () => {
