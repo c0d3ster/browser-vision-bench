@@ -5,7 +5,8 @@ import { median, percentile } from '../lib/stats'
 import { connectLimits, readLimits } from '../limits'
 import { MODELS, type Precision, type Target, isReady, targetLabel, targetsFor } from '../models'
 import { formatMs } from '../report'
-import { element, isStopped, showGpu, warn } from '../ui'
+import { connectExport, element, isStopped, rememberMachine, showGpu, warn } from '../ui'
+import { BlindTest, type Measured, blindMarkdown } from './blind'
 import { Detector } from './detector'
 import { LOAD_LEVELS, LOAD_STEPS, MAX_STEPS } from './load'
 import { runLoop, warmUp } from './play'
@@ -35,6 +36,13 @@ const ui = {
   delayLabel: element('delay-label'),
   cutoff: element<HTMLInputElement>('cutoff'),
   cutoffLabel: element('cutoff-label'),
+  rate: element<HTMLInputElement>('rate'),
+  rateLabel: element('rate-label'),
+  hold: element<HTMLInputElement>('hold'),
+  controls: element('controls'),
+  stats: element('stats'),
+  copy: element<HTMLButtonElement>('copy'),
+  save: element<HTMLButtonElement>('save'),
   useLimit: element<HTMLButtonElement>('use-limit'),
   start: element<HTMLButtonElement>('start'),
   stop: element<HTMLButtonElement>('stop'),
@@ -54,9 +62,13 @@ let attempts = 0
 let limits = readLimits()
 /** How old the mask gets between updates, apart from rare spikes. */
 let typicalWorstAge = 0
+let measured: Measured | null = null
 
 const steps = (): number => Number(ui.steps.value)
-const extraDelay = (): number => Number(ui.delay.value)
+const extraDelay = (): number => blind.handling?.delayMs ?? Number(ui.delay.value)
+/** The slider's right end means no limit. */
+const maxPerSecond = (): number => blind.handling?.perSecond ?? (ui.rate.value === ui.rate.max ? 0 : Number(ui.rate.value))
+const isHeld = (): boolean => blind.handling?.isHeld ?? ui.hold.checked
 const cutoff = (): number => Number(ui.cutoff.value)
 
 const target = (): Target => {
@@ -110,6 +122,7 @@ const showNumbers = (at: number, start: number, seen: Seen): void => {
   const ages = seen.ages.filter((age) => age.at >= since(WINDOW_MS)).map(({ age }) => age)
   typicalWorstAge = ages.length ? percentile(ages, 0.95) : 0
   ui.useLimit.disabled = !typicalWorstAge
+  measured = recent.length ? { lagMs: median(recent.map(([shownAt, arrivedAt]) => shownAt - arrivedAt)), perSecond: recent.length / seconds } : null
   ui.lag.textContent = recent.length ? formatMs(median(recent.map(([shownAt, arrivedAt]) => shownAt - arrivedAt))) : '-'
   ui.realTime.textContent = smooth ? `${smooth.realTime.toFixed(0)}%` : '-'
   ui.jumps.textContent = jumps ? (jumps.jumpsPerMinute * ((at - since(JUMP_WINDOW_MS)) / 60_000)).toFixed(0) : '-'
@@ -167,11 +180,14 @@ const runSession = async (chosen: Target, signal: AbortSignal): Promise<void> =>
     ui.canvas.classList.toggle('mirrored', video.srcObject !== null)
     video.loop = true
     ui.status.textContent = `${targetLabel(chosen)}: running`
-    await runLoop({ video, stage, detector, signal, extraDelay, cutoff, ...trackNumbers() })
+    blind.setAvailable(true)
+    await runLoop({ video, stage, detector, signal, extraDelay, cutoff, maxPerSecond, isHeld, ...trackNumbers() })
   } catch (error) {
     if (!isStopped(error)) warn(error instanceof Error ? error.message : String(error))
   } finally {
     signal.removeEventListener('abort', close)
+    blind.setAvailable(false)
+    measured = null
     detector.close()
     if (video) closeVideo(video)
   }
@@ -227,6 +243,20 @@ const addModels = (): void => {
   ui.model.append(...groups)
 }
 
+const blind = new BlindTest(() => measured, () => targetLabel(target()), (isRunning) => {
+  // Seeing the numbers or touching the sliders would give the setting away.
+  ui.controls.inert = isRunning
+  ui.stats.hidden = isRunning
+  ui.copy.disabled = ui.save.disabled = !blind.finished.length
+})
+const machine = rememberMachine()
+connectExport(() => ({
+  machine: machine.value.trim(),
+  test: 'delay-test',
+  markdown: blindMarkdown(blind.finished),
+  json: JSON.stringify({ machine: machine.value.trim(), tests: blind.finished, userAgent: navigator.userAgent, date: new Date().toISOString() }, null, 2),
+}))
+
 addModels()
 void addClips()
 ui.levels.append(...LOAD_LEVELS.map((level) => new Option(level, String(LOAD_STEPS[level]))))
@@ -241,6 +271,9 @@ ui.cutoff.addEventListener('input', applyPicture)
 ui.view.addEventListener('change', applyPicture)
 ui.delay.addEventListener('input', () => {
   ui.delayLabel.textContent = extraDelay() ? `${extraDelay()} ms` : 'None'
+})
+ui.rate.addEventListener('input', () => {
+  ui.rateLabel.textContent = maxPerSecond() ? `${maxPerSecond()}` : 'No limit'
 })
 const setLimits = connectLimits((changed) => {
   limits = changed

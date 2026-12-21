@@ -1,4 +1,5 @@
 import type { Result } from '../lib/people'
+import { createPacer } from '../lib/pace'
 import { median, percentile } from '../lib/stats'
 import { type Appearance, type Timing, frameTime } from '../lib/smooth'
 import type { Shown } from '../lib/timeline'
@@ -46,12 +47,19 @@ type LoopOptions = {
   extraDelay?: () => number
   /** Asked for every frame, so it can change while playing. The model's own cutoff if left out. */
   cutoff?: () => number
+  /** Most results a second to ask the model for. 0 has no limit. */
+  maxPerSecond?: () => number
+  /** Shows each camera frame only once its result is ready, so the outline fits but the whole picture is late. */
+  isHeld?: () => boolean
   isDone?: (now: number) => boolean
   onFrame?: (frame: Frame) => void
   /** Called once a result is on screen. */
   onShown?: (finished: Finished, at: number) => void
   onDraw?: (at: number, drewLoad: boolean) => void
 }
+
+/** Video frames land a little early or late, and an early one still counts. */
+const RATE_SLACK_MS = 5
 
 const nextFrame = (): Promise<number> => new Promise((resolve) => requestAnimationFrame(resolve))
 
@@ -66,21 +74,29 @@ export const warmUp = async (detector: Detector, video: HTMLVideoElement, signal
  * Plays the video in real time and runs the model on the newest frame whenever it is free, as with a camera. Frames
  * that arrive while it is busy are skipped.
  */
-export const runLoop = async ({ video, stage, detector, signal, extraDelay, cutoff, isDone, onFrame, onShown, onDraw }: LoopOptions): Promise<void> => {
-  const state: { newest: Frame | null; used: Frame | null; isBusy: boolean; hasNewFrame: boolean; ready: (Finished & { finishedAt: number })[]; failure: unknown; isOver: boolean; inFlight: Promise<void> } =
+export const runLoop = async ({ video, stage, detector, signal, extraDelay, cutoff, maxPerSecond, isHeld, isDone, onFrame, onShown, onDraw }: LoopOptions): Promise<void> => {
+  const state: { newest: Frame | null; used: Frame | null; isBusy: boolean; hasNewFrame: boolean; ready: (Finished & { finishedAt: number; picture: VideoFrame | null })[]; failure: unknown; isOver: boolean; inFlight: Promise<void> } =
     { newest: null, used: null, isBusy: false, hasNewFrame: false, ready: [], failure: null, isOver: false, inFlight: Promise.resolve() }
+
+  const isDue = createPacer(RATE_SLACK_MS, () => 1000 / (maxPerSecond?.() || Number.POSITIVE_INFINITY))
 
   const detectNewest = async (): Promise<void> => {
     const { newest } = state
     if (!detector || state.isBusy || state.isOver || !newest || newest === state.used) return
+    const start = performance.now()
+    // The next video frame asks again.
+    if (!isDue(start)) return
     state.isBusy = true
     state.used = newest
-    const start = performance.now()
+    const frame = new VideoFrame(video)
+    // The detector closes the frame it is given.
+    const picture = isHeld?.() ? frame.clone() : null
     try {
-      const { detections, mask, totalMs, modelMs } = await detector.detect(new VideoFrame(video), video.videoWidth, video.videoHeight, cutoff?.())
+      const { detections, mask, totalMs, modelMs } = await detector.detect(frame, video.videoWidth, video.videoHeight, cutoff?.())
       const finishedAt = performance.now()
-      state.ready.push({ result: { detections, mask }, arrivedAt: newest.at, finishedAt, round: finishedAt - start, worker: totalMs, model: modelMs })
+      state.ready.push({ result: { detections, mask }, arrivedAt: newest.at, finishedAt, picture, round: finishedAt - start, worker: totalMs, model: modelMs })
     } catch (error) {
+      picture?.close()
       state.failure = error
     }
     state.isBusy = false
@@ -116,13 +132,15 @@ export const runLoop = async ({ video, stage, detector, signal, extraDelay, cuto
       if (drawn) onShown?.(drawn, now)
       drawn = null
       if (isDone?.(now)) break
-      if (state.hasNewFrame) stage.showFrame(video)
+      if (state.hasNewFrame && !isHeld?.()) stage.showFrame(video)
       state.hasNewFrame = false
       const dueBy = performance.now() - (extraDelay?.() ?? 0)
       const due = state.ready.filter(({ finishedAt }) => finishedAt <= dueBy).at(-1)
       if (due) {
+        if (due.picture && isHeld?.()) stage.showFrame(due.picture)
         stage.showResult(due.result)
         drawn = due
+        state.ready.filter(({ finishedAt }) => finishedAt <= dueBy).forEach(({ picture }) => picture?.close())
         state.ready = state.ready.filter(({ finishedAt }) => finishedAt > dueBy)
       }
       onDraw?.(now, stage.draw(now))
@@ -132,6 +150,7 @@ export const runLoop = async ({ video, stage, detector, signal, extraDelay, cuto
     video.pause()
     // A late answer must not be taken for the next clip's first one.
     await state.inFlight
+    state.ready.forEach(({ picture }) => picture?.close())
   }
 }
 
