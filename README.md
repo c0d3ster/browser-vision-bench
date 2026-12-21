@@ -180,7 +180,7 @@ Speed is the median, measured the same way as above. Selfie finds no boxes, so i
 
 ### Video test
 
-Each cell is the total lag, then the share of the time the result on screen was under 100 ms old. Accuracy gives the model unlimited time. A result can only appear at a screen update, so the ROG's 60 updates a second add more lag than the Mac's 120. Each setting ran once, so small differences between neighboring cells may not mean anything. The files also hold the jumps, live scores and the timing of every result.
+Each cell is the total lag, then the share of the time the result on screen was under 100 ms old. Accuracy gives the model unlimited time. A result can only appear at a screen update, so a faster screen means less lag. Both machines ran at 120 Hz. Each setting ran once, so small differences between neighboring cells may not mean anything. The files also hold the jumps, live scores and the timing of every result.
 
 #### MacBook Pro 16" M2 Max
 
@@ -218,37 +218,37 @@ Outlines, scored on MOTS20:
 
 #### ROG Flow X16, RTX 4070 Laptop
 
-Files: [FP16](results/2026-12-21-rog-flow-x16-rtx-4070-laptop-chrome159-video-test-fp16.json), [FP32](results/2026-12-21-rog-flow-x16-rtx-4070-laptop-chrome159-video-test-fp32.json). One frame of the load costs about 2.5 ms (Light), 5.2 to 5.9 ms (Medium) and 8.4 ms (Heavy). The screen updated 60 times a second.
+Files: [FP16](results/2026-12-21-rog-flow-x16-rtx-4070-laptop-120-hz-chrome159-video-test-fp16.json), [FP32](results/2026-12-21-rog-flow-x16-rtx-4070-laptop-120-hz-chrome159-video-test-fp32.json). One frame of the load costs about 2.4 to 4.9 ms (Light), 5.2 to 5.5 ms (Medium) and 8.4 ms (Heavy). The screen updated 120 times a second. An earlier run with the screen at 60 Hz is also kept: [FP16](results/2026-12-21-rog-flow-x16-rtx-4070-laptop-chrome159-video-test-fp16.json), [FP32](results/2026-12-21-rog-flow-x16-rtx-4070-laptop-chrome159-video-test-fp32.json). In FP16, its lag was mostly 8 to 25 ms higher.
 
 Boxes, scored on DanceTrack:
 
 | Model | Accuracy | GPU free | Light | Medium | Heavy |
 | --- | --- | --- | --- | --- | --- |
-| RF-DETR Nano, FP16 | 72.2 | 83.2 ms, 36% | 83.2 ms, 40% | 83.2 ms, 30% | 117 ms, 3% |
-| RF-DETR Nano, FP32 | 72.2 | 83.2 ms, 33% | 83.2 ms, 36% | 83.2 ms, 33% | 116 ms, 0% |
-| RF-DETR Small, FP16 | 77.4 | 116 ms, 3% | 116 ms, 3% | 117 ms, 1% | 133 ms, 0% |
-| RF-DETR Small, FP32 | 77.3 | 117 ms, 1% | 117 ms, 1% | 131 ms, 1% | 133 ms, 0% |
-| RF-DETR Medium, FP16 | 79.0 | 117 ms, 0% | 133 ms, 0% | 133 ms, 0% | 150 ms, 0% |
-| RF-DETR Medium, FP32 | 79.1 | 117 ms, 0% | 133 ms, 0% | 133 ms, 0% | 150 ms, 0% |
-| YOLO26n, FP16 | 60.3 | 83.2 ms, 37% | 83.2 ms, 44% | 83.2 ms, 41% | 83.2 ms, 26% |
-| YOLO26n, FP32 | 60.5 | 83.2 ms, 33% | 83.2 ms, 36% | 83.2 ms, 34% | 83.2 ms, 21% |
-| Sparrow, FP16 | 64.1 | 167 ms, 0% | 167 ms, 0% | 167 ms, 0% | 167 ms, 0% |
-| Sparrow, FP32 | 64.3 | 167 ms, 0% | 166 ms, 0% | 167 ms, 0% | 183 ms, 0% |
-| MediaPipe Object Detector | 33.8 | 66.6 ms, 53% | 66.5 ms, 75% | 66.5 ms, 79% | 66.5 ms, 70% |
+| RF-DETR Nano, FP16 | 72.2 | 66.5 ms, 69% | 66.4 ms, 74% | 66.5 ms, 63% | 100.0 ms, 9% |
+| RF-DETR Nano, FP32 | 72.2 | 58.2 ms, 78% | 58.2 ms, 85% | 66.5 ms, 72% | 99.8 ms, 13% |
+| RF-DETR Small, FP16 | 77.4 | 99.9 ms, 9% | 107 ms, 8% | 108 ms, 4% | 125 ms, 0% |
+| RF-DETR Small, FP32 | 77.3 | 99.7 ms, 15% | 99.9 ms, 12% | 108 ms, 6% | 125 ms, 1% |
+| RF-DETR Medium, FP16 | 79.0 | 108 ms, 5% | 108 ms, 4% | 116 ms, 2% | 133 ms, 0% |
+| RF-DETR Medium, FP32 | 79.1 | 99.9 ms, 9% | 108 ms, 6% | 108 ms, 2% | 141 ms, 0% |
+| YOLO26n, FP16 | 60.3 | 66.5 ms, 73% | 66.5 ms, 75% | 58.3 ms, 76% | 91.5 ms, 24% |
+| YOLO26n, FP32 | 60.5 | 66.5 ms, 73% | 58.3 ms, 74% | 83.2 ms, 43% | 117 ms, 3% |
+| Sparrow, FP16 | 64.1 | 158 ms, 0% | 148 ms, 0% | 150 ms, 0% | 167 ms, 0% |
+| Sparrow, FP32 | 64.3 | 158 ms, 0% | 150 ms, 0% | 158 ms, 0% | 192 ms, 0% |
+| MediaPipe Object Detector | 33.8 | 58.2 ms, 92% | 49.9 ms, 100% | 41.6 ms, 99% | 49.9 ms, 97% |
 
 Outlines, scored on MOTS20:
 
 | Model | Accuracy | GPU free | Light | Medium | Heavy |
 | --- | --- | --- | --- | --- | --- |
-| RF-DETR Seg Nano, FP16 | 80.0 | 99.9 ms, 11% | 99.9 ms, 12% | 99.9 ms, 9% | 117 ms, 0% |
-| RF-DETR Seg Nano, FP32 | 80.3 | 99.8 ms, 12% | 99.9 ms, 12% | 100.0 ms, 5% | 117 ms, 0% |
-| RF-DETR Seg Small, FP16 | 81.6 | 99.9 ms, 7% | 99.9 ms, 6% | 117 ms, 2% | 133 ms, 0% |
-| RF-DETR Seg Small, FP32 | 81.7 | 99.9 ms, 5% | 116 ms, 4% | 117 ms, 0% | 117 ms, 0% |
-| YOLO26n-seg, FP16 | 82.4 | 99.9 ms, 9% | 99.9 ms, 11% | 99.9 ms, 12% | 100 ms, 4% |
-| YOLO26n-seg, FP32 | 82.3 | 116 ms, 1% | 99.9 ms, 5% | 99.9 ms, 7% | 116 ms, 1% |
-| Sparrow Seg, FP16 | 83.3 | 167 ms, 0% | 167 ms, 0% | 166 ms, 0% | 183 ms, 0% |
-| Sparrow Seg, FP32 | 83.3 | 183 ms, 0% | 167 ms, 0% | 167 ms, 0% | 183 ms, 0% |
-| MediaPipe Selfie | 53.3 | 49.8 ms, 91% | 49.8 ms, 91% | 49.8 ms, 90% | 50.0 ms, 85% |
+| RF-DETR Seg Nano, FP16 | 80.0 | 83.2 ms, 36% | 83.3 ms, 34% | 91.5 ms, 27% | 108 ms, 5% |
+| RF-DETR Seg Nano, FP32 | 80.3 | 74.9 ms, 49% | 83.2 ms, 37% | 91.6 ms, 21% | 117 ms, 2% |
+| RF-DETR Seg Small, FP16 | 81.6 | 83.2 ms, 30% | 91.5 ms, 26% | 99.9 ms, 15% | 117 ms, 3% |
+| RF-DETR Seg Small, FP32 | 81.7 | 83.2 ms, 36% | 91.5 ms, 26% | 100.0 ms, 11% | 125 ms, 1% |
+| YOLO26n-seg, FP16 | 82.4 | 83.3 ms, 29% | 83.1 ms, 40% | 83.3 ms, 34% | 91.6 ms, 21% |
+| YOLO26n-seg, FP32 | 82.3 | 91.5 ms, 26% | 91.5 ms, 22% | 99.8 ms, 15% | 117 ms, 2% |
+| Sparrow Seg, FP16 | 83.3 | 158 ms, 0% | 158 ms, 0% | 158 ms, 0% | 175 ms, 0% |
+| Sparrow Seg, FP32 | 83.3 | 158 ms, 0% | 160 ms, 0% | 167 ms, 0% | 192 ms, 0% |
+| MediaPipe Selfie | 53.3 | 24.9 ms, 98% | 24.9 ms, 96% | 24.9 ms, 99% | 24.9 ms, 97% |
 
 ### Adding your results
 
