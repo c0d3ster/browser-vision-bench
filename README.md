@@ -61,6 +61,8 @@ pip install -r scripts/requirements-yolo.txt
 python scripts/setup.py --yolo
 ```
 
+On a Mac, use `uv pip install` in place of `pip install`, here and under [Development](#development). A venv made by uv has no `pip` of its own, so plain `pip` can install into a different Python.
+
 ## Running it
 
 1. Plug the laptop in, close other apps and keep the tab in front.
