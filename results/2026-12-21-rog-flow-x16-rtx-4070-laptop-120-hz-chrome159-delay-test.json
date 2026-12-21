@@ -1,0 +1,167 @@
+{
+  "hardware": {
+    "model": "ASUS ROG Flow X16 GV601VI, Intel Core i9-13900H",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 8 GB (driver 555.97)",
+    "memoryGB": 32,
+    "os": "Windows 11 Pro 10.0.26300",
+    "browser": "Google Chrome 159.0.8154.113 (x64)",
+    "power": "AC",
+    "screen": "Laptop screen, 2560x1600 at 120 Hz, with two 60 Hz external monitors connected"
+  },
+  "machine": "ROG Flow X16 RTX 4070 Laptop 120 Hz",
+  "tests": [
+    {
+      "test": "Outline falls behind",
+      "model": "RF-DETR Seg Nano, FP16",
+      "results": [
+        {
+          "level": 0,
+          "shown": 3,
+          "bothered": 0,
+          "lagMs": 78.60999999998603,
+          "perSecond": 20.5
+        },
+        {
+          "level": 25,
+          "shown": 3,
+          "bothered": 1,
+          "lagMs": 105.78500000000349,
+          "perSecond": 21
+        },
+        {
+          "level": 50,
+          "shown": 3,
+          "bothered": 2,
+          "lagMs": 132.4899999999907,
+          "perSecond": 20.5
+        },
+        {
+          "level": 75,
+          "shown": 3,
+          "bothered": 3,
+          "lagMs": 154.87249999998312,
+          "perSecond": 21
+        },
+        {
+          "level": 100,
+          "shown": 3,
+          "bothered": 3,
+          "lagMs": 180.5799999999872,
+          "perSecond": 21
+        },
+        {
+          "level": 150,
+          "shown": 3,
+          "bothered": 3,
+          "lagMs": 230.77499999999418,
+          "perSecond": 20.5
+        },
+        {
+          "level": 200,
+          "shown": 3,
+          "bothered": 3,
+          "lagMs": 280.75500000000466,
+          "perSecond": 20.5
+        }
+      ]
+    },
+    {
+      "test": "Fewer masks a second",
+      "model": "RF-DETR Seg Nano, FP16",
+      "results": [
+        {
+          "level": 30,
+          "shown": 3,
+          "bothered": 1,
+          "lagMs": 81.41499999997905,
+          "perSecond": 20.5
+        },
+        {
+          "level": 20,
+          "shown": 3,
+          "bothered": 0,
+          "lagMs": 77.90999999997439,
+          "perSecond": 20
+        },
+        {
+          "level": 15,
+          "shown": 3,
+          "bothered": 0,
+          "lagMs": 69.38750000001164,
+          "perSecond": 15
+        },
+        {
+          "level": 10,
+          "shown": 3,
+          "bothered": 3,
+          "lagMs": 70.40499999999884,
+          "perSecond": 10
+        },
+        {
+          "level": 6,
+          "shown": 3,
+          "bothered": 3,
+          "lagMs": 75.91500000000815,
+          "perSecond": 6
+        }
+      ]
+    },
+    {
+      "test": "Whole camera picture is late",
+      "model": "RF-DETR Seg Nano, FP16",
+      "results": [
+        {
+          "level": 0,
+          "shown": 3,
+          "bothered": 0,
+          "lagMs": 79.98499999998603,
+          "perSecond": 20.5
+        },
+        {
+          "level": 25,
+          "shown": 3,
+          "bothered": 0,
+          "lagMs": 104.63500000000931,
+          "perSecond": 21
+        },
+        {
+          "level": 50,
+          "shown": 3,
+          "bothered": 0,
+          "lagMs": 129.19999999995343,
+          "perSecond": 20.5
+        },
+        {
+          "level": 75,
+          "shown": 3,
+          "bothered": 0,
+          "lagMs": 157.9200000000419,
+          "perSecond": 20.5
+        },
+        {
+          "level": 100,
+          "shown": 3,
+          "bothered": 0,
+          "lagMs": 181.94499999994878,
+          "perSecond": 20
+        },
+        {
+          "level": 150,
+          "shown": 3,
+          "bothered": 0,
+          "lagMs": 231.03000000002794,
+          "perSecond": 20.5
+        },
+        {
+          "level": 200,
+          "shown": 3,
+          "bothered": 3,
+          "lagMs": 280.80000000004657,
+          "perSecond": 20.5
+        }
+      ]
+    }
+  ],
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+  "date": "2026-12-21T21:06:28.801Z"
+}
