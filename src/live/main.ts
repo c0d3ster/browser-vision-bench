@@ -6,7 +6,7 @@ import { addChoice, cell, chosen, connectExport, element, isStopped, rememberMac
 import { Comparison } from './compare'
 import { Detector } from './detector'
 import { LOAD_LEVELS, type LoadLevel } from './load'
-import { COLUMNS, type LiveReport, type LiveRow, cellsFor, lagByLoad, liveJson, liveMarkdown } from './report'
+import { COLUMNS, type LiveReport, type LiveRow, cellsFor, lagByLoad, liveJson, liveMarkdown, liveTestName } from './report'
 import { Stage, type View } from './stage'
 import { type Footage, type Recording, closeVideo, findCutoff, listClips, loadClip, measureLive, measureLoadCost, openCamera, openVideo, scoreStills } from './suite'
 
@@ -263,11 +263,12 @@ ui.run.addEventListener('click', () => void run(false))
 ui.quick.addEventListener('click', () => void run(true))
 ui.practice.addEventListener('click', () => void runPractice())
 ui.stop.addEventListener('click', () => running?.abort(new DOMException('Stopped', 'AbortError')))
-connectExport('video-test', () => {
+connectExport(() => {
   const current = { ...report, machine: machine.value.trim() }
   const chosenBest = picks.map(({ clip, winner }) => `- ${clip}: ${winner}`)
   return {
     machine: current.machine,
+    test: liveTestName(current.rows),
     markdown: [liveMarkdown(current), ...(chosenBest.length ? ['', '**Picked with the names hidden**', '', ...chosenBest] : [])].join('\n'),
     json: liveJson(current),
   }
