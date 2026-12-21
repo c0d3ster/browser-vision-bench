@@ -12,7 +12,7 @@ import { LOAD_STEPS, type LoadLevel } from './load'
 
 const CLIPS_URL = '/data/clips'
 
-export type ClipEntry = { id: string; label: string; outlines: boolean; practice: boolean }
+export type ClipEntry = { id: string; label: string; outlines: boolean; practice: boolean; closeUp?: boolean }
 
 /** What plays: a test clip with correct answers, or your own video or camera without them. */
 export type Footage = { id: string; label: string; video: HTMLVideoElement; truth: ClipTruth | null; isEmptyRoom: boolean }

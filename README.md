@@ -50,7 +50,7 @@ npm start
 
 `--managed-python` makes uv use its own native Python. Without it, uv or `python3 -m venv` can pick an Intel (x86_64) Python, such as an Intel Homebrew in `/usr/local` carried over by Migration Assistant. That runs under Rosetta, pip can then only find PyTorch 2.2.2 (the last Intel macOS build), and `setup.py` fails with `AttributeError: module 'torch.serialization' has no attribute 'safe_globals'` ([rf-detr #1888](https://github.com/roboflow/rf-detr/issues/1888)). If the check prints `x86_64`, delete `.venv` and recreate it as shown.
 
-`setup.py` downloads the official weights, exports them to ONNX, fetches 500 COCO photos and cuts eight 10 second test videos out of DanceTrack and MOTS20. It reads only the frames it needs, not the full datasets. It skips anything that is already there, so it is safe to run again if a download fails.
+`setup.py` downloads the official weights, exports them to ONNX, fetches 500 COCO photos and cuts twelve short test videos out of DanceTrack, MOTS20, DAVIS and FaceSeg. It reads only the frames it needs, not the full datasets. It skips anything that is already there, so it is safe to run again if a download fails.
 
 `npm start` opens the page in your default browser. If that is not Chrome, run `BROWSER=chrome npm start` on Windows (Git Bash), or open the printed address in Chrome yourself.
 
@@ -120,6 +120,8 @@ Real pages rarely give a model the whole GPU. The load stands in for a game, 3D 
 
 Boxes are scored on DanceTrack with COCO mAP for people. Outlines are scored on MOTS20 by how much one mask for everyone overlaps the correct one, because Selfie cannot tell people apart. The two scores are not comparable with each other.
 
+Pick **Close up clips** under Video to score outlines on one or two people filling the picture, as on a stream. Those scores are kept apart from the street ones.
+
 **Which looks best?** replays each model's real results side by side, lag included, with the names hidden.
 
 **My video** and **Camera** have no correct answers, so they only measure speed. Tick **Nobody is in it** for an empty room and the page counts what gets marked by mistake.
@@ -128,6 +130,7 @@ Limits:
 
 - A page cannot see the moment light leaves the monitor. Lag stops at the start of the next screen update, and leaves out the camera's and monitor's own delay.
 - Frames go through normal memory on their way to the model, which is how most apps do it. Keeping them on the GPU could be faster.
+- The close up clips are few: two 10 second webcam clips of the same person, who barely moves, and two 3 second DAVIS clips. One of those has two people in it. Each model keeps the cutoff found on a street clip.
 - MOTS20 shows people walking in daylight, not dancing in the dark. That is what the DanceTrack clips and your own videos are for.
 
 ## Results
@@ -286,4 +289,4 @@ python -m pytest scripts
 
 ## License
 
-The code is Apache 2.0. Model weights, photos and videos are downloaded by `setup.py`, keep their own licenses, and are not part of this repo. DanceTrack's and MOTS20's annotations are for scoring only, and MOTS20's are non-commercial.
+The code is Apache 2.0. Model weights, photos and videos are downloaded by `setup.py`, keep their own licenses, and are not part of this repo. DanceTrack's and MOTS20's annotations are for scoring only, and MOTS20's are non-commercial. [DAVIS 2017](https://davischallenge.org/davis2017/code.html) is CC BY-NC 4.0, and [FaceSeg](https://data.mendeley.com/datasets/n7cb3f53g9/1) is CC BY 4.0.
