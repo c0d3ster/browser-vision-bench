@@ -5,6 +5,7 @@ Both datasets are several GB, so this reads only the frames it needs straight ou
 import configparser
 import io
 import json
+import socket
 import struct
 import subprocess
 import time
@@ -50,6 +51,14 @@ CLIPS = (
     Clip('crowd-09', 'Shopping street, close up', MOTS, 'MOTS/train/MOTS20-09', 0, outlines=True),
     Clip('crowd-11', 'Practice: shopping mall', MOTS, 'MOTS/train/MOTS20-11', 0, outlines=True, practice=True),
 )
+
+
+resolve = socket.getaddrinfo
+
+
+def resolve_ipv4_first(*args, **kwargs) -> list[tuple]:
+    """MOTS20's server lists an IPv6 address that never answers, and Python waits over 20 seconds for it on every request."""
+    return sorted(resolve(*args, **kwargs), key=lambda info: info[0] != socket.AF_INET)
 
 
 def fetch(url: str, start: int, end: int, tries: int = 5) -> tuple[bytes, int]:
@@ -199,6 +208,7 @@ def prepare_clip(clip: Clip, archive: zipfile.ZipFile, out: Path) -> None:
 
 
 def prepare_clips(out: Path) -> None:
+    socket.getaddrinfo = resolve_ipv4_first
     out.mkdir(parents=True, exist_ok=True)
     archives: dict[str, zipfile.ZipFile] = {}
     for clip in CLIPS:
