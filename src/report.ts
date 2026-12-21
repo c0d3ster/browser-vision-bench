@@ -81,5 +81,10 @@ export const toMarkdown = ({ machine, settings, rows, wasHidden }: Report): stri
   ].join('\n')
 }
 
+/** Leaves out the outline models' masks. They are only for the preview, and saving every pixel made the file about 80 times bigger. */
 export const toJson = (report: Report): string =>
-  JSON.stringify({ ...report, userAgent: navigator.userAgent, runtime: RUNTIMES, date: new Date().toISOString() }, null, 2)
+  JSON.stringify(
+    { ...report, userAgent: navigator.userAgent, runtime: RUNTIMES, date: new Date().toISOString() },
+    (key, value) => (key === 'mask' ? undefined : value),
+    2,
+  )
