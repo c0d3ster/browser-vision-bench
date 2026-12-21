@@ -72,6 +72,30 @@ def drop_old_types(path: str) -> None:
     onnx.save(model, path)
 
 
+def average_in_fp32(path: str) -> None:
+    """Run Sparrow's averages in FP32. Some cover 256,000 values, and their sum is too big for FP16 on a GPU, so the model finds nobody."""
+    import onnx
+    from onnx import TensorProto, helper
+
+    model = onnx.load(path)
+    nodes = []
+    for node in model.graph.node:
+        if node.op_type != 'ReduceMean':
+            nodes.append(node)
+            continue
+        source, result = node.input[0], node.output[0]
+        node.input[0], node.output[0] = f'{result}_in32', f'{result}_out32'
+        nodes += [
+            helper.make_node('Cast', [source], [f'{result}_in32'], f'{node.name}_in32', to=TensorProto.FLOAT),
+            node,
+            helper.make_node('Cast', [f'{result}_out32'], [result], f'{node.name}_out16', to=TensorProto.FLOAT16),
+        ]
+    del model.graph.node[:]
+    model.graph.node.extend(nodes)
+    del model.graph.value_info[:]
+    onnx.save(model, path)
+
+
 def export_model(name: str) -> None:
     """Put one model in public/models: FP32 and FP16 ONNX, or MediaPipe's own file. Skips what exists."""
     if name in MEDIAPIPE_MODELS:
@@ -93,6 +117,8 @@ def export_model(name: str) -> None:
     fp16 = _cast_onnx_to_fp16(str(source))
     if name in YOLO_MODELS:
         drop_old_types(fp16)
+    if name in SPARROW_MODELS:
+        average_in_fp32(fp16)
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
     shutil.move(fp16, targets['fp16'])
     shutil.move(str(source), targets['fp32'])
