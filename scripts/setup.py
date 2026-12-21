@@ -63,6 +63,15 @@ def export_source(name: str, work: Path) -> Path:
     return Path(YOLO(work / f'{name}.pt').export(format='onnx', imgsz=640, opset=17, nms=False))
 
 
+def drop_old_types(path: str) -> None:
+    """Remove the FP32 types the FP16 cast leaves behind around YOLO26's resizes, which stop the file from loading."""
+    import onnx
+
+    model = onnx.load(path)
+    del model.graph.value_info[:]
+    onnx.save(model, path)
+
+
 def export_model(name: str) -> None:
     """Put one model in public/models: FP32 and FP16 ONNX, or MediaPipe's own file. Skips what exists."""
     if name in MEDIAPIPE_MODELS:
@@ -82,6 +91,8 @@ def export_model(name: str) -> None:
     shutil.rmtree(work, ignore_errors=True)
     source = export_source(name, work)
     fp16 = _cast_onnx_to_fp16(str(source))
+    if name in YOLO_MODELS:
+        drop_old_types(fp16)
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
     shutil.move(fp16, targets['fp16'])
     shutil.move(str(source), targets['fp32'])
