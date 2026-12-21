@@ -1,0 +1,1509 @@
+{
+  "hardware": {
+    "model": "MacBook Pro 16-inch (2023, Mac14,6), Apple M2 Max",
+    "gpuCores": 38,
+    "memoryGB": 64,
+    "os": "macOS 15.5",
+    "browser": "Google Chrome 159.0.8154.108 (arm64)",
+    "power": "AC"
+  },
+  "machine": "MacBook Pro 16 M2 Max",
+  "settings": {
+    "warmup": 20,
+    "runs": 100,
+    "sessions": 3
+  },
+  "rows": [
+    {
+      "model": {
+        "id": "nano",
+        "label": "RF-DETR Nano",
+        "family": "rfdetr",
+        "output": "boxes",
+        "inputSize": 384,
+        "license": "Apache 2.0",
+        "cutoff": 0.4
+      },
+      "precision": "fp16",
+      "backend": "webgpu",
+      "speed": {
+        "ms": 20.742500066757202,
+        "p95": 22.96500027179718,
+        "modelMs": 19.02750015258789,
+        "preprocessMs": 1.4749999046325684,
+        "decodeMs": 0.03500032424926758,
+        "sessionMs": [
+          20.742500066757202,
+          20.177499771118164,
+          21.37000012397766
+        ],
+        "pass": {
+          "detections": [
+            {
+              "box": [
+                63.80859375,
+                247.5,
+                643.88671875,
+                931.875
+              ],
+              "score": 0.8688267762381844,
+              "classId": 18,
+              "query": 0
+            },
+            {
+              "box": [
+                0.52734375,
+                355.625,
+                652.32421875,
+                1261.875
+              ],
+              "score": 0.6095241625665028,
+              "classId": 1,
+              "query": 5
+            },
+            {
+              "box": [
+                623.51806640625,
+                723.3203125,
+                699.06005859375,
+                787.9296875
+              ],
+              "score": 0.5312093733737563,
+              "classId": 3,
+              "query": 1
+            }
+          ],
+          "preprocessMs": 1.7149996757507324,
+          "modelMs": 18.62000036239624,
+          "decodeMs": 0.029999732971191406,
+          "totalMs": 20.364999771118164
+        }
+      },
+      "gpu": {
+        "vendor": "apple",
+        "architecture": "metal-3",
+        "device": "",
+        "description": "",
+        "isFallback": false,
+        "hasF16": true
+      },
+      "accuracy": {
+        "map": 51.99101308434899,
+        "map50": 69.39152761685823
+      }
+    },
+    {
+      "model": {
+        "id": "nano",
+        "label": "RF-DETR Nano",
+        "family": "rfdetr",
+        "output": "boxes",
+        "inputSize": 384,
+        "license": "Apache 2.0",
+        "cutoff": 0.4
+      },
+      "precision": "fp32",
+      "backend": "webgpu",
+      "speed": {
+        "ms": 22.077499866485596,
+        "p95": 22.422000074386595,
+        "modelMs": 20.202500104904175,
+        "preprocessMs": 1.8374998569488525,
+        "decodeMs": 0.039999961853027344,
+        "sessionMs": [
+          21.957499980926514,
+          22.117500066757202,
+          22.077499866485596
+        ],
+        "pass": {
+          "detections": [
+            {
+              "box": [
+                64.12947177886963,
+                248.00220489501953,
+                642.948203086853,
+                932.1841049194336
+              ],
+              "score": 0.8731003846603869,
+              "classId": 18,
+              "query": 0
+            },
+            {
+              "box": [
+                1.0272860527038574,
+                356.8467330932617,
+                650.5505061149597,
+                1261.8269729614258
+              ],
+              "score": 0.598216155868704,
+              "classId": 1,
+              "query": 5
+            },
+            {
+              "box": [
+                623.5747361183167,
+                723.0826592445374,
+                698.9836478233337,
+                787.726514339447
+              ],
+              "score": 0.5226642640221856,
+              "classId": 3,
+              "query": 1
+            }
+          ],
+          "preprocessMs": 1.9000000953674316,
+          "modelMs": 20.139999866485596,
+          "decodeMs": 0.03000020980834961,
+          "totalMs": 22.070000171661377
+        }
+      },
+      "gpu": {
+        "vendor": "apple",
+        "architecture": "metal-3",
+        "device": "",
+        "description": "",
+        "isFallback": false,
+        "hasF16": true
+      },
+      "accuracy": {
+        "map": 52.12667892326657,
+        "map50": 69.53490431566708
+      }
+    },
+    {
+      "model": {
+        "id": "small",
+        "label": "RF-DETR Small",
+        "family": "rfdetr",
+        "output": "boxes",
+        "inputSize": 512,
+        "license": "Apache 2.0",
+        "cutoff": 0.5
+      },
+      "precision": "fp16",
+      "backend": "webgpu",
+      "speed": {
+        "ms": 28.669999837875366,
+        "p95": 29.096499800682068,
+        "modelMs": 25.662500143051147,
+        "preprocessMs": 2.990000009536743,
+        "decodeMs": 0.04500007629394531,
+        "sessionMs": [
+          28.884999990463257,
+          28.669999837875366,
+          28.30999994277954
+        ],
+        "pass": {
+          "detections": [
+            {
+              "box": [
+                68.90625,
+                247.8125,
+                626.484375,
+                930.9375
+              ],
+              "score": 0.9658995742876885,
+              "classId": 18,
+              "query": 0
+            },
+            {
+              "box": [
+                0.52734375,
+                658.125,
+                442.08984375,
+                1266.875
+              ],
+              "score": 0.6504672640462058,
+              "classId": 27,
+              "query": 2
+            },
+            {
+              "box": [
+                0,
+                350.625,
+                646.171875,
+                1264.375
+              ],
+              "score": 0.5784481789341114,
+              "classId": 1,
+              "query": 4
+            },
+            {
+              "box": [
+                623.0126953125,
+                716.25,
+                701.6748046875,
+                787.5
+              ],
+              "score": 0.523420348936324,
+              "classId": 3,
+              "query": 3
+            }
+          ],
+          "preprocessMs": 3.0699996948242188,
+          "modelMs": 25.74500036239624,
+          "decodeMs": 0.034999847412109375,
+          "totalMs": 28.84999990463257
+        }
+      },
+      "gpu": {
+        "vendor": "apple",
+        "architecture": "metal-3",
+        "device": "",
+        "description": "",
+        "isFallback": false,
+        "hasF16": true
+      },
+      "accuracy": {
+        "map": 56.39705007624198,
+        "map50": 73.74540095804154
+      }
+    },
+    {
+      "model": {
+        "id": "small",
+        "label": "RF-DETR Small",
+        "family": "rfdetr",
+        "output": "boxes",
+        "inputSize": 512,
+        "license": "Apache 2.0",
+        "cutoff": 0.5
+      },
+      "precision": "fp32",
+      "backend": "webgpu",
+      "speed": {
+        "ms": 36.72499990463257,
+        "p95": 37.035250306129456,
+        "modelMs": 33.205000162124634,
+        "preprocessMs": 3.4700000286102295,
+        "decodeMs": 0.04500007629394531,
+        "sessionMs": [
+          36.72499990463257,
+          36.709999799728394,
+          36.762500047683716
+        ],
+        "pass": {
+          "detections": [
+            {
+              "box": [
+                68.57964277267456,
+                247.94235229492188,
+                623.3583998680115,
+                930.9706878662109
+              ],
+              "score": 0.9525421052766199,
+              "classId": 18,
+              "query": 0
+            },
+            {
+              "box": [
+                0.45327186584472656,
+                658.2643699645996,
+                442.070574760437,
+                1267.6433753967285
+              ],
+              "score": 0.6595018568003965,
+              "classId": 27,
+              "query": 2
+            },
+            {
+              "box": [
+                0,
+                349.72408294677734,
+                646.089026927948,
+                1263.8350296020508
+              ],
+              "score": 0.5810254558568109,
+              "classId": 1,
+              "query": 4
+            },
+            {
+              "box": [
+                622.7882561087608,
+                716.067681312561,
+                701.546565592289,
+                787.1224737167358
+              ],
+              "score": 0.5323213806857107,
+              "classId": 3,
+              "query": 3
+            }
+          ],
+          "preprocessMs": 3.5850000381469727,
+          "modelMs": 33.174999713897705,
+          "decodeMs": 0.05000019073486328,
+          "totalMs": 36.80999994277954
+        }
+      },
+      "gpu": {
+        "vendor": "apple",
+        "architecture": "metal-3",
+        "device": "",
+        "description": "",
+        "isFallback": false,
+        "hasF16": true
+      },
+      "accuracy": {
+        "map": 56.52043749565091,
+        "map50": 73.97360412304053
+      }
+    },
+    {
+      "model": {
+        "id": "medium",
+        "label": "RF-DETR Medium",
+        "family": "rfdetr",
+        "output": "boxes",
+        "inputSize": 576,
+        "license": "Apache 2.0",
+        "cutoff": 0.6
+      },
+      "precision": "fp16",
+      "backend": "webgpu",
+      "speed": {
+        "ms": 33.96250009536743,
+        "p95": 34.49050002098083,
+        "modelMs": 30.610000133514404,
+        "preprocessMs": 3.304999828338623,
+        "decodeMs": 0.039999961853027344,
+        "sessionMs": [
+          33.9300000667572,
+          34.12249994277954,
+          33.96250009536743
+        ],
+        "pass": {
+          "detections": [
+            {
+              "box": [
+                69.609375,
+                248.125,
+                621.5625,
+                929.375
+              ],
+              "score": 0.9299510391228232,
+              "classId": 18,
+              "query": 0
+            },
+            {
+              "box": [
+                626.72607421875,
+                733.0859375,
+                697.25830078125,
+                788.1640625
+              ],
+              "score": 0.6067314954360127,
+              "classId": 3,
+              "query": 2
+            },
+            {
+              "box": [
+                1.0546875,
+                355.3125,
+                648.984375,
+                1267.1875
+              ],
+              "score": 0.5029296539728477,
+              "classId": 1,
+              "query": 8
+            }
+          ],
+          "preprocessMs": 3.2599997520446777,
+          "modelMs": 30.55999994277954,
+          "decodeMs": 0.034999847412109375,
+          "totalMs": 33.85499954223633
+        }
+      },
+      "gpu": {
+        "vendor": "apple",
+        "architecture": "metal-3",
+        "device": "",
+        "description": "",
+        "isFallback": false,
+        "hasF16": true
+      },
+      "accuracy": {
+        "map": 58.41974130912464,
+        "map50": 75.94778246982779
+      }
+    },
+    {
+      "model": {
+        "id": "medium",
+        "label": "RF-DETR Medium",
+        "family": "rfdetr",
+        "output": "boxes",
+        "inputSize": 576,
+        "license": "Apache 2.0",
+        "cutoff": 0.6
+      },
+      "precision": "fp32",
+      "backend": "webgpu",
+      "speed": {
+        "ms": 45.8675000667572,
+        "p95": 46.43324997425079,
+        "modelMs": 41.322500228881836,
+        "preprocessMs": 4.515000104904175,
+        "decodeMs": 0.04500007629394531,
+        "sessionMs": [
+          45.859999895095825,
+          45.8675000667572,
+          45.9375
+        ],
+        "pass": {
+          "detections": [
+            {
+              "box": [
+                69.52648401260376,
+                247.9712677001953,
+                619.6160101890564,
+                926.8107604980469
+              ],
+              "score": 0.9298034745181075,
+              "classId": 18,
+              "query": 0
+            },
+            {
+              "box": [
+                626.9224065542221,
+                733.3354926109314,
+                696.9834333658218,
+                788.0890679359436
+              ],
+              "score": 0.6145790318725005,
+              "classId": 3,
+              "query": 2
+            },
+            {
+              "box": [
+                0.9047842025756836,
+                356.7293930053711,
+                649.109902381897,
+                1266.285743713379
+              ],
+              "score": 0.5743634126718803,
+              "classId": 1,
+              "query": 9
+            },
+            {
+              "box": [
+                0,
+                662.0061111450195,
+                443.4921455383301,
+                1270.964469909668
+              ],
+              "score": 0.51887699357801,
+              "classId": 27,
+              "query": 3
+            }
+          ],
+          "preprocessMs": 4.615000247955322,
+          "modelMs": 41.69000005722046,
+          "decodeMs": 0.059999942779541016,
+          "totalMs": 46.36500024795532
+        }
+      },
+      "gpu": {
+        "vendor": "apple",
+        "architecture": "metal-3",
+        "device": "",
+        "description": "",
+        "isFallback": false,
+        "hasF16": true
+      },
+      "accuracy": {
+        "map": 58.43739496751209,
+        "map50": 75.99175640683188
+      }
+    },
+    {
+      "model": {
+        "id": "yolo26n",
+        "label": "YOLO26n",
+        "family": "yolo",
+        "output": "boxes",
+        "inputSize": 640,
+        "license": "AGPL-3.0 or paid",
+        "cutoff": 0.35
+      },
+      "precision": "fp16",
+      "backend": "webgpu",
+      "speed": {
+        "ms": 19.397500038146973,
+        "p95": 25.2057502746582,
+        "modelMs": 16.569999933242798,
+        "preprocessMs": 2.8475000858306885,
+        "decodeMs": 0.009999752044677734,
+        "sessionMs": [
+          18.492500066757202,
+          19.74750018119812,
+          19.397500038146973
+        ],
+        "pass": {
+          "detections": [
+            {
+              "box": [
+                62.75,
+                248.5,
+                645.5,
+                935
+              ],
+              "score": 0.78271484375,
+              "classId": 18,
+              "query": 0
+            }
+          ],
+          "preprocessMs": 2.8299999237060547,
+          "modelMs": 14.329999923706055,
+          "decodeMs": 0.015000343322753906,
+          "totalMs": 17.175000190734863
+        }
+      },
+      "gpu": {
+        "vendor": "apple",
+        "architecture": "metal-3",
+        "device": "",
+        "description": "",
+        "isFallback": false,
+        "hasF16": true
+      },
+      "accuracy": {
+        "map": 44.99092621278798,
+        "map50": 59.84186041689359
+      }
+    },
+    {
+      "model": {
+        "id": "yolo26n",
+        "label": "YOLO26n",
+        "family": "yolo",
+        "output": "boxes",
+        "inputSize": 640,
+        "license": "AGPL-3.0 or paid",
+        "cutoff": 0.35
+      },
+      "precision": "fp32",
+      "backend": "webgpu",
+      "speed": {
+        "ms": 22.162500143051147,
+        "p95": 27.47275002002716,
+        "modelMs": 19.257500171661377,
+        "preprocessMs": 2.924999713897705,
+        "decodeMs": 0.009999752044677734,
+        "sessionMs": [
+          22.162500143051147,
+          21.09500002861023,
+          22.194999933242798
+        ],
+        "pass": {
+          "detections": [
+            {
+              "box": [
+                62.50506591796876,
+                249.716796875,
+                646.2208862304688,
+                934.9454956054688
+              ],
+              "score": 0.7934296131134033,
+              "classId": 18,
+              "query": 0
+            }
+          ],
+          "preprocessMs": 2.7899999618530273,
+          "modelMs": 21.869999885559082,
+          "decodeMs": 0.010000228881835938,
+          "totalMs": 24.670000076293945
+        }
+      },
+      "gpu": {
+        "vendor": "apple",
+        "architecture": "metal-3",
+        "device": "",
+        "description": "",
+        "isFallback": false,
+        "hasF16": true
+      },
+      "accuracy": {
+        "map": 45.135192948599574,
+        "map50": 59.97018563950365
+      }
+    },
+    {
+      "model": {
+        "id": "sparrow",
+        "label": "Sparrow",
+        "family": "sparrow",
+        "output": "boxes",
+        "inputSize": 640,
+        "license": "Apache 2.0",
+        "cutoff": 0.55
+      },
+      "precision": "fp16",
+      "backend": "webgpu",
+      "speed": {
+        "ms": 44.93749976158142,
+        "p95": 52.18925008773803,
+        "modelMs": 42.09750008583069,
+        "preprocessMs": 2.7950000762939453,
+        "decodeMs": 0.1099996566772461,
+        "sessionMs": [
+          45.06750011444092,
+          43.58500003814697,
+          44.93749976158142
+        ],
+        "pass": {
+          "detections": [
+            {
+              "box": [
+                1.3784197524236106,
+                355.28546427659586,
+                544.3373250499725,
+                1276.758211228699
+              ],
+              "score": 0.76123046875,
+              "classId": 1,
+              "query": 0
+            },
+            {
+              "box": [
+                177.05875228341938,
+                249.92039489215173,
+                648.2818432554205,
+                1188.713410446419
+              ],
+              "score": 0.53857421875,
+              "classId": 18,
+              "query": 1
+            },
+            {
+              "box": [
+                622.013505367324,
+                714.4878760128254,
+                701.1446725321665,
+                787.2041928645662
+              ],
+              "score": 0.5048828125,
+              "classId": 3,
+              "query": 2
+            }
+          ],
+          "preprocessMs": 2.7049999237060547,
+          "modelMs": 40.83500003814697,
+          "decodeMs": 0.3299999237060547,
+          "totalMs": 43.86999988555908
+        }
+      },
+      "gpu": {
+        "vendor": "apple",
+        "architecture": "metal-3",
+        "device": "",
+        "description": "",
+        "isFallback": false,
+        "hasF16": true
+      },
+      "accuracy": {
+        "map": 43.9480190546686,
+        "map50": 57.466346938224596
+      }
+    },
+    {
+      "model": {
+        "id": "sparrow",
+        "label": "Sparrow",
+        "family": "sparrow",
+        "output": "boxes",
+        "inputSize": 640,
+        "license": "Apache 2.0",
+        "cutoff": 0.55
+      },
+      "precision": "fp32",
+      "backend": "webgpu",
+      "speed": {
+        "ms": 43.66749978065491,
+        "p95": 53.81974987983703,
+        "modelMs": 40.73750019073486,
+        "preprocessMs": 2.7950000762939453,
+        "decodeMs": 0.09999990463256836,
+        "sessionMs": [
+          42.93249988555908,
+          43.66749978065491,
+          45.33750009536743
+        ],
+        "pass": {
+          "detections": [
+            {
+              "box": [
+                1.3311353037415756,
+                355.24972257501395,
+                544.1139238356669,
+                1276.417032116105
+              ],
+              "score": 0.763813316822052,
+              "classId": 1,
+              "query": 0
+            },
+            {
+              "box": [
+                177.4757714602698,
+                249.83548244661876,
+                648.1685960889712,
+                1196.816172207125
+              ],
+              "score": 0.5445128083229065,
+              "classId": 18,
+              "query": 1
+            },
+            {
+              "box": [
+                622.132805252208,
+                714.7174747662459,
+                700.838653357793,
+                787.1318564625939
+              ],
+              "score": 0.5115222334861755,
+              "classId": 3,
+              "query": 2
+            }
+          ],
+          "preprocessMs": 2.9800000190734863,
+          "modelMs": 43.730000019073486,
+          "decodeMs": 0.11999988555908203,
+          "totalMs": 46.829999923706055
+        }
+      },
+      "gpu": {
+        "vendor": "apple",
+        "architecture": "metal-3",
+        "device": "",
+        "description": "",
+        "isFallback": false,
+        "hasF16": true
+      },
+      "accuracy": {
+        "map": 43.91435567294124,
+        "map50": 57.472505718690755
+      }
+    },
+    {
+      "model": {
+        "id": "efficientdet",
+        "label": "MediaPipe Object Detector",
+        "family": "mediapipe",
+        "output": "boxes",
+        "inputSize": 320,
+        "license": "Apache 2.0",
+        "cutoff": 0.2
+      },
+      "precision": "own",
+      "backend": "mediapipe",
+      "speed": {
+        "ms": 32.640000104904175,
+        "p95": 39.96074995994567,
+        "modelMs": 32.635000228881836,
+        "preprocessMs": 0,
+        "decodeMs": 0.005000114440917969,
+        "sessionMs": [
+          31.77749991416931,
+          32.640000104904175,
+          32.75999999046326
+        ],
+        "pass": {
+          "detections": [
+            {
+              "box": [
+                121,
+                267,
+                632,
+                1197
+              ],
+              "score": 0.552734375,
+              "classId": 18
+            },
+            {
+              "box": [
+                284,
+                610,
+                531,
+                1255
+              ],
+              "score": 0.5341796875,
+              "classId": 31
+            }
+          ],
+          "preprocessMs": 0,
+          "modelMs": 31.480000019073486,
+          "decodeMs": 0.005000114440917969,
+          "totalMs": 31.485000133514404
+        }
+      },
+      "gpu": {
+        "vendor": "apple",
+        "architecture": "",
+        "device": "",
+        "description": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Max, Unspecified Version)",
+        "isFallback": false,
+        "hasF16": false
+      },
+      "accuracy": {
+        "map": 29.729205195770202,
+        "map50": 46.88076637575297
+      }
+    },
+    {
+      "model": {
+        "id": "seg-nano",
+        "label": "RF-DETR Seg Nano",
+        "family": "rfdetr",
+        "output": "outlines",
+        "inputSize": 312,
+        "license": "Apache 2.0",
+        "cutoff": 0.55
+      },
+      "precision": "fp16",
+      "backend": "webgpu",
+      "speed": {
+        "ms": 27.862499952316284,
+        "p95": 28.14649999141693,
+        "modelMs": 26.65499997138977,
+        "preprocessMs": 1.174999713897705,
+        "decodeMs": 0.02500009536743164,
+        "sessionMs": [
+          27.865000009536743,
+          27.835000038146973,
+          27.862499952316284
+        ],
+        "pass": {
+          "detections": [
+            {
+              "box": [
+                69.78515625,
+                250.625,
+                635.44921875,
+                933.125
+              ],
+              "score": 0.9522199336364293,
+              "classId": 18,
+              "query": 0
+            },
+            {
+              "box": [
+                1.58203125,
+                674.6875,
+                444.90234375,
+                1272.8125
+              ],
+              "score": 0.7950222638482464,
+              "classId": 27,
+              "query": 10
+            },
+            {
+              "box": [
+                623.6279296875,
+                721.81640625,
+                700.3564453125,
+                785.68359375
+              ],
+              "score": 0.6697448430478439,
+              "classId": 3,
+              "query": 1
+            }
+          ],
+          "preprocessMs": 1.2249999046325684,
+          "modelMs": 26.53499984741211,
+          "decodeMs": 0.019999980926513672,
+          "totalMs": 27.77999973297119
+        }
+      },
+      "gpu": {
+        "vendor": "apple",
+        "architecture": "metal-3",
+        "device": "",
+        "description": "",
+        "isFallback": false,
+        "hasF16": true
+      },
+      "accuracy": {
+        "map": 52.62371977887561,
+        "map50": 71.22606636172456
+      }
+    },
+    {
+      "model": {
+        "id": "seg-nano",
+        "label": "RF-DETR Seg Nano",
+        "family": "rfdetr",
+        "output": "outlines",
+        "inputSize": 312,
+        "license": "Apache 2.0",
+        "cutoff": 0.55
+      },
+      "precision": "fp32",
+      "backend": "webgpu",
+      "speed": {
+        "ms": 31.450000286102295,
+        "p95": 32.010749745368955,
+        "modelMs": 30.167500019073486,
+        "preprocessMs": 1.247499942779541,
+        "decodeMs": 0.02500009536743164,
+        "sessionMs": [
+          31.955000162124634,
+          31.450000286102295,
+          31.430000066757202
+        ],
+        "pass": {
+          "detections": [
+            {
+              "box": [
+                70.04846334457397,
+                251.0224151611328,
+                635.5831360816956,
+                931.5418243408203
+              ],
+              "score": 0.9446479237904206,
+              "classId": 18,
+              "query": 0
+            },
+            {
+              "box": [
+                1.8328070640563965,
+                674.0638160705566,
+                444.6113133430481,
+                1273.1439781188965
+              ],
+              "score": 0.7896878320247696,
+              "classId": 27,
+              "query": 10
+            },
+            {
+              "box": [
+                623.750214278698,
+                721.7935037612915,
+                700.3949216008186,
+                785.8644247055054
+              ],
+              "score": 0.6754710525042663,
+              "classId": 3,
+              "query": 1
+            }
+          ],
+          "preprocessMs": 1.200000286102295,
+          "modelMs": 30.554999828338623,
+          "decodeMs": 0.02500009536743164,
+          "totalMs": 31.78000020980835
+        }
+      },
+      "gpu": {
+        "vendor": "apple",
+        "architecture": "metal-3",
+        "device": "",
+        "description": "",
+        "isFallback": false,
+        "hasF16": true
+      },
+      "accuracy": {
+        "map": 52.9286084094945,
+        "map50": 71.52723911602244
+      }
+    },
+    {
+      "model": {
+        "id": "seg-small",
+        "label": "RF-DETR Seg Small",
+        "family": "rfdetr",
+        "output": "outlines",
+        "inputSize": 384,
+        "license": "Apache 2.0",
+        "cutoff": 0.65
+      },
+      "precision": "fp16",
+      "backend": "webgpu",
+      "speed": {
+        "ms": 31.40000009536743,
+        "p95": 32.461249923706056,
+        "modelMs": 29.577499866485596,
+        "preprocessMs": 1.7825000286102295,
+        "decodeMs": 0.02500009536743164,
+        "sessionMs": [
+          31.49749994277954,
+          31.322499990463257,
+          31.40000009536743
+        ],
+        "pass": {
+          "detections": [
+            {
+              "box": [
+                72.24609375,
+                248.4375,
+                642.12890625,
+                933.4375
+              ],
+              "score": 0.8233283989793668,
+              "classId": 18,
+              "query": 93
+            },
+            {
+              "box": [
+                1.58203125,
+                667.1875,
+                452.28515625,
+                1270.3125
+              ],
+              "score": 0.713830756042477,
+              "classId": 27,
+              "query": 24
+            },
+            {
+              "box": [
+                625.62744140625,
+                721.34765625,
+                702.57568359375,
+                787.40234375
+              ],
+              "score": 0.5669778239066745,
+              "classId": 3,
+              "query": 1
+            },
+            {
+              "box": [
+                2.28515625,
+                355.3125,
+                640.01953125,
+                1268.4375
+              ],
+              "score": 0.5273165233795671,
+              "classId": 1,
+              "query": 6
+            }
+          ],
+          "preprocessMs": 1.7899999618530273,
+          "modelMs": 29.554999828338623,
+          "decodeMs": 0.02500009536743164,
+          "totalMs": 31.369999885559082
+        }
+      },
+      "gpu": {
+        "vendor": "apple",
+        "architecture": "metal-3",
+        "device": "",
+        "description": "",
+        "isFallback": false,
+        "hasF16": true
+      },
+      "accuracy": {
+        "map": 54.53877117783183,
+        "map50": 72.46957511071757
+      }
+    },
+    {
+      "model": {
+        "id": "seg-small",
+        "label": "RF-DETR Seg Small",
+        "family": "rfdetr",
+        "output": "outlines",
+        "inputSize": 384,
+        "license": "Apache 2.0",
+        "cutoff": 0.65
+      },
+      "precision": "fp32",
+      "backend": "webgpu",
+      "speed": {
+        "ms": 39.82249975204468,
+        "p95": 40.68700017929077,
+        "modelMs": 37.80999994277954,
+        "preprocessMs": 1.9549999237060547,
+        "decodeMs": 0.02500009536743164,
+        "sessionMs": [
+          39.93500018119812,
+          39.80749988555908,
+          39.82249975204468
+        ],
+        "pass": {
+          "detections": [
+            {
+              "box": [
+                69.90124225616455,
+                248.58497619628906,
+                641.0263252258301,
+                933.1210327148438
+              ],
+              "score": 0.852117157772413,
+              "classId": 18,
+              "query": 93
+            },
+            {
+              "box": [
+                3.0325913429260254,
+                667.3330307006836,
+                451.5563893318176,
+                1270.8301162719727
+              ],
+              "score": 0.6886109721707572,
+              "classId": 27,
+              "query": 21
+            },
+            {
+              "box": [
+                625.4677990078926,
+                720.7908248901367,
+                702.5822040438652,
+                787.2247695922852
+              ],
+              "score": 0.5677997056533196,
+              "classId": 3,
+              "query": 1
+            }
+          ],
+          "preprocessMs": 1.9549999237060547,
+          "modelMs": 37.890000343322754,
+          "decodeMs": 0.024999618530273438,
+          "totalMs": 39.86999988555908
+        }
+      },
+      "gpu": {
+        "vendor": "apple",
+        "architecture": "metal-3",
+        "device": "",
+        "description": "",
+        "isFallback": false,
+        "hasF16": true
+      },
+      "accuracy": {
+        "map": 54.723463402253316,
+        "map50": 72.4876596571818
+      }
+    },
+    {
+      "model": {
+        "id": "yolo26n-seg",
+        "label": "YOLO26n-seg",
+        "family": "yolo",
+        "output": "outlines",
+        "inputSize": 640,
+        "license": "AGPL-3.0 or paid",
+        "cutoff": 0.15
+      },
+      "precision": "fp16",
+      "backend": "webgpu",
+      "speed": {
+        "ms": 24.835000038146973,
+        "p95": 27.973750257492064,
+        "modelMs": 21.53749990463257,
+        "preprocessMs": 2.820000171661377,
+        "decodeMs": 0.39999961853027344,
+        "sessionMs": [
+          24.644999980926514,
+          24.835000038146973,
+          25.137500047683716
+        ],
+        "pass": {
+          "detections": [
+            {
+              "box": [
+                71.5,
+                249,
+                648.5,
+                984.5
+              ],
+              "score": 0.67041015625,
+              "classId": 18,
+              "query": 0
+            },
+            {
+              "box": [
+                0,
+                337,
+                626.5,
+                1280
+              ],
+              "score": 0.55078125,
+              "classId": 1,
+              "query": 1
+            }
+          ],
+          "preprocessMs": 2.760000228881836,
+          "modelMs": 19.484999656677246,
+          "decodeMs": 0.4200000762939453,
+          "totalMs": 22.664999961853027
+        }
+      },
+      "gpu": {
+        "vendor": "apple",
+        "architecture": "metal-3",
+        "device": "",
+        "description": "",
+        "isFallback": false,
+        "hasF16": true
+      },
+      "accuracy": {
+        "map": 43.848184990131415,
+        "map50": 58.20697223077642
+      }
+    },
+    {
+      "model": {
+        "id": "yolo26n-seg",
+        "label": "YOLO26n-seg",
+        "family": "yolo",
+        "output": "outlines",
+        "inputSize": 640,
+        "license": "AGPL-3.0 or paid",
+        "cutoff": 0.15
+      },
+      "precision": "fp32",
+      "backend": "webgpu",
+      "speed": {
+        "ms": 24.264999866485596,
+        "p95": 27.431249737739563,
+        "modelMs": 21.057499885559082,
+        "preprocessMs": 2.8050003051757812,
+        "decodeMs": 0.39499998092651367,
+        "sessionMs": [
+          24.264999866485596,
+          23.992499828338623,
+          24.514999866485596
+        ],
+        "pass": {
+          "detections": [
+            {
+              "box": [
+                70.5006103515625,
+                247.55938720703125,
+                648.3185424804688,
+                1007.7109375
+              ],
+              "score": 0.665030837059021,
+              "classId": 18,
+              "query": 0
+            },
+            {
+              "box": [
+                0,
+                335.740234375,
+                627.03759765625,
+                1280
+              ],
+              "score": 0.5616158246994019,
+              "classId": 1,
+              "query": 1
+            }
+          ],
+          "preprocessMs": 2.8899998664855957,
+          "modelMs": 20.954999923706055,
+          "decodeMs": 0.4200000762939453,
+          "totalMs": 24.264999866485596
+        }
+      },
+      "gpu": {
+        "vendor": "apple",
+        "architecture": "metal-3",
+        "device": "",
+        "description": "",
+        "isFallback": false,
+        "hasF16": true
+      },
+      "accuracy": {
+        "map": 43.96218436701176,
+        "map50": 58.337515484457704
+      }
+    },
+    {
+      "model": {
+        "id": "sparrow-seg",
+        "label": "Sparrow Seg",
+        "family": "sparrow",
+        "output": "outlines",
+        "inputSize": 640,
+        "license": "Apache 2.0",
+        "cutoff": 0.55
+      },
+      "precision": "fp16",
+      "backend": "webgpu",
+      "speed": {
+        "ms": 46.02250003814697,
+        "p95": 54.784750080108644,
+        "modelMs": 42.554999589920044,
+        "preprocessMs": 2.765000104904175,
+        "decodeMs": 0.4549999237060547,
+        "sessionMs": [
+          46.02250003814697,
+          46.269999980926514,
+          43.64750003814697
+        ],
+        "pass": {
+          "detections": [
+            {
+              "box": [
+                1.3784197524236106,
+                355.28546427659586,
+                544.3373250499725,
+                1276.758211228699
+              ],
+              "score": 0.76123046875,
+              "classId": 1,
+              "query": 0
+            },
+            {
+              "box": [
+                177.05875228341938,
+                249.92039489215173,
+                648.2818432554205,
+                1188.713410446419
+              ],
+              "score": 0.53857421875,
+              "classId": 18,
+              "query": 1
+            },
+            {
+              "box": [
+                622.013505367324,
+                714.4878760128254,
+                701.1446725321665,
+                787.2041928645662
+              ],
+              "score": 0.5048828125,
+              "classId": 3,
+              "query": 2
+            }
+          ],
+          "preprocessMs": 2.7350001335144043,
+          "modelMs": 39.329999923706055,
+          "decodeMs": 0.440000057220459,
+          "totalMs": 42.50500011444092
+        }
+      },
+      "gpu": {
+        "vendor": "apple",
+        "architecture": "metal-3",
+        "device": "",
+        "description": "",
+        "isFallback": false,
+        "hasF16": true
+      },
+      "accuracy": {
+        "map": 43.9480190546686,
+        "map50": 57.466346938224596
+      }
+    },
+    {
+      "model": {
+        "id": "sparrow-seg",
+        "label": "Sparrow Seg",
+        "family": "sparrow",
+        "output": "outlines",
+        "inputSize": 640,
+        "license": "Apache 2.0",
+        "cutoff": 0.55
+      },
+      "precision": "fp32",
+      "backend": "webgpu",
+      "speed": {
+        "ms": 47.78500008583069,
+        "p95": 55.62425034046173,
+        "modelMs": 44.580000162124634,
+        "preprocessMs": 2.739999771118164,
+        "decodeMs": 0.44749999046325684,
+        "sessionMs": [
+          47.78500008583069,
+          47.47499990463257,
+          47.86500024795532
+        ],
+        "pass": {
+          "detections": [
+            {
+              "box": [
+                1.3311353037415756,
+                355.24972257501395,
+                544.1139238356669,
+                1276.417032116105
+              ],
+              "score": 0.763813316822052,
+              "classId": 1,
+              "query": 0
+            },
+            {
+              "box": [
+                177.4757714602698,
+                249.83548244661876,
+                648.1685960889712,
+                1196.816172207125
+              ],
+              "score": 0.5445128083229065,
+              "classId": 18,
+              "query": 1
+            },
+            {
+              "box": [
+                622.132805252208,
+                714.7174747662459,
+                700.838653357793,
+                787.1318564625939
+              ],
+              "score": 0.5115222334861755,
+              "classId": 3,
+              "query": 2
+            }
+          ],
+          "preprocessMs": 2.799999713897705,
+          "modelMs": 40.97499990463257,
+          "decodeMs": 0.5399999618530273,
+          "totalMs": 44.3149995803833
+        }
+      },
+      "gpu": {
+        "vendor": "apple",
+        "architecture": "metal-3",
+        "device": "",
+        "description": "",
+        "isFallback": false,
+        "hasF16": true
+      },
+      "accuracy": {
+        "map": 43.91435567294124,
+        "map50": 57.472505718690755
+      }
+    },
+    {
+      "model": {
+        "id": "selfie",
+        "label": "MediaPipe Selfie",
+        "family": "mediapipe",
+        "output": "outlines",
+        "inputSize": 256,
+        "license": "Apache 2.0",
+        "cutoff": 0.2
+      },
+      "precision": "own",
+      "backend": "mediapipe",
+      "speed": {
+        "ms": 13.352499961853027,
+        "p95": 14.307249832153321,
+        "modelMs": 11.772500038146973,
+        "preprocessMs": 1.5375001430511475,
+        "decodeMs": 0.05500030517578125,
+        "sessionMs": [
+          13.352499961853027,
+          13.349999904632568,
+          13.53499984741211
+        ],
+        "pass": {
+          "detections": [],
+          "preprocessMs": 1.489999771118164,
+          "modelMs": 12.130000114440918,
+          "decodeMs": 0.059999942779541016,
+          "totalMs": 13.679999828338623
+        }
+      },
+      "gpu": {
+        "vendor": "apple",
+        "architecture": "",
+        "device": "",
+        "description": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Max, Unspecified Version)",
+        "isFallback": false,
+        "hasF16": false
+      }
+    }
+  ],
+  "wasHidden": false,
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+  "runtime": "onnxruntime-web 1.31.1, MediaPipe tasks-vision 1.5.0",
+  "date": "2026-12-21T07:28:32.299Z"
+}
