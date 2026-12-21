@@ -11,10 +11,10 @@
       <nav><a href="/">Photo test</a><a href="/live.html">Video test</a><a href="/preview.html" aria-current="page">Live preview</a></nav>
       <header>
         <h1>Live preview</h1>
-        <p>See how a model feels on your own camera while the GPU is busy. Nothing here is scored or saved, and the camera picture stays on this machine.</p>
+        <p>See how a model feels on your own camera while the GPU is busy. Only your blind test answers can be saved, and the camera picture stays on this machine.</p>
       </header>
       <p id="warning" class="warning" role="alert" hidden></p>
-      <section class="controls">
+      <section id="controls" class="controls">
         <fieldset class="pickers">
           <legend>Model</legend>
           <label><span>Model</span><select id="model"></select></label>
@@ -29,6 +29,8 @@
           <label class="slider"><span>GPU load</span><input id="steps" type="range" min="0" step="4" list="levels" /><output id="steps-label"></output></label>
           <datalist id="levels"></datalist>
           <label class="slider"><span>Extra delay</span><input id="delay" type="range" min="0" max="500" step="10" value="0" /><output id="delay-label">None</output></label>
+          <label class="slider"><span>Masks a second</span><input id="rate" type="range" min="5" max="35" step="5" value="35" /><output id="rate-label">No limit</output></label>
+          <label><input id="hold" type="checkbox" /> Hold the camera picture until its mask is ready</label>
         </fieldset>
         <fieldset class="pickers">
           <legend>What counts as</legend>
@@ -43,7 +45,7 @@
       </section>
       <section class="progress">
         <p id="status" aria-live="polite">Press Start. The browser will ask to use your camera.</p>
-        <dl class="stats">
+        <dl id="stats" class="stats">
           <div><dt>Total lag</dt><dd id="lag">-</dd></div>
           <div><dt>Real time</dt><dd id="real-time">-</dd></div>
           <div><dt>Jumps, last 10 s</dt><dd id="jumps">-</dd></div>
@@ -51,8 +53,24 @@
           <div><dt>Load drew</dt><dd id="load-rate">-</dd></div>
           <div><dt>GPU used</dt><dd id="gpu">-</dd></div>
         </dl>
+        <div class="blind">
+          <label>Blind test <select id="blind-test"></select></label>
+          <button id="blind-start" type="button" disabled>Start blind test</button>
+          <button id="blind-fine" type="button" class="primary" hidden>Fine (F)</button>
+          <button id="blind-bothers" type="button" class="primary" hidden>Bothers me (B)</button>
+          <p id="blind-note" aria-live="polite">Shows settings in a random order with the numbers hidden. Start the preview first, and use the model you plan to ship: every delay is added to its own lag.</p>
+        </div>
         <p class="note">To find your own limit, pick a fast model, move around and raise the extra delay until it bothers you. Go back one step, then press <b>Use what I see now as real time</b>. The video test uses the same limit.</p>
         <canvas id="stage" hidden></canvas>
+      </section>
+      <section class="results">
+        <h2>Blind test results</h2>
+        <label class="machine-name"><span>Machine name</span><input id="machine" type="text" autocomplete="off" /></label>
+        <table id="blind-table" hidden><thead><tr><th>Setting</th><th>Total lag</th><th>Masks a second</th><th>Bothered</th></tr></thead><tbody></tbody></table>
+        <div class="actions">
+          <button id="copy" type="button" disabled>Copy as Markdown</button>
+          <button id="save" type="button" disabled>Save to results folder</button>
+        </div>
       </section>
     </main>
     <script type="module" src="/src/live/preview.ts"></script>

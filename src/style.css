@@ -77,6 +77,9 @@ pre { white-space: pre-wrap; margin: 12px 0 0; font-size: .85rem; }
 .stats { display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 0; font-variant-numeric: tabular-nums; }
 .stats dt { font-size: .85rem; color: var(--muted); }
 .stats dd { margin: 0; font-weight: 600; }
+.blind { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
+.blind p { flex: 1 1 100%; margin: 0; }
+#controls[inert] { opacity: .5; }
 #stage.mirrored { transform: scaleX(-1); }
 input[type='number'] { width: 5em; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: inherit; font: inherit; }
 .pickers button { justify-self: start; }

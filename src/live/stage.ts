@@ -126,7 +126,7 @@ export class Stage {
     return time(TIMED_FRAMES)
   }
 
-  showFrame = (video: HTMLVideoElement): void => {
+  showFrame = (video: HTMLVideoElement | VideoFrame): void => {
     const { gl } = this
     gl.bindTexture(gl.TEXTURE_2D, this.video)
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video)

@@ -5,13 +5,14 @@ const INTERVAL = 1000 / LOAD_FPS
 /** Screen updates land a little early or late, and an early one still counts. */
 const SLACK = 1
 
-/** Says whether the load is due at each screen update, so it averages out to `LOAD_FPS`. */
-export const createPacer = (): ((now: number) => boolean) => {
+/** Says whether something is due at each update, so it averages out to one every `getInterval()` ms. That is `LOAD_FPS` unless told otherwise. */
+export const createPacer = (slack = SLACK, getInterval = (): number => INTERVAL): ((now: number) => boolean) => {
   let due = Number.NEGATIVE_INFINITY
   return (now) => {
-    if (now < due - SLACK) return false
+    if (now < due - slack) return false
+    const interval = getInterval()
     // After a stall it carries on from now, instead of rushing to catch up.
-    due = now - due > INTERVAL ? now + INTERVAL : due + INTERVAL
+    due = now - due > interval ? now + interval : due + interval
     return true
   }
 }

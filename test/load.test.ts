@@ -33,6 +33,14 @@ describe('boxes as a mask', () => {
   })
 })
 
+describe('mask limit', () => {
+  it('averages out to the rate asked for, even when it does not divide the frame rate', () => {
+    const isDue = createPacer(5, () => 1000 / 15)
+    const frames = Array.from({ length: 200 }, (_, i) => i * 50)
+    expect(frames.filter((at) => isDue(at)).length / 10).toBeCloseTo(15, 0)
+  })
+})
+
 describe('lag table', () => {
   const row = (load: LoadLevel, lagMs: number): LiveRow => ({
     model: MODELS[0], precision: 'fp16', backend: 'webgpu', load,
