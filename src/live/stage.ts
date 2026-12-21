@@ -111,9 +111,12 @@ export class Stage {
     const pixel = new Uint8Array(4)
     const time = (frames: number): number => {
       const start = performance.now()
-      for (let i = 0; i < frames; i++) this.drawLoad(steps, i * 16)
-      // Reading a pixel back waits until the GPU has finished.
-      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel)
+      for (let i = 0; i < frames; i++) {
+        this.drawLoad(steps, i * 16)
+        // Reading a pixel back waits until the GPU has finished. It has to be every frame: Apple GPUs never draw a
+        // frame that the next one covers, so reading only the last made the load look 40 times cheaper.
+        gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel)
+      }
       return (performance.now() - start) / frames
     }
     const first = time(1)
