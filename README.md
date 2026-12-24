@@ -306,6 +306,17 @@ Files: [first three tests](results/2026-12-21-rog-flow-x16-rtx-4070-laptop-120-h
 3. Add a `hardware` block at the top with what the browser cannot see: the exact machine, GPU core count or GPU model, memory, OS, browser version, and whether it was plugged in. Leave the measured values as they are.
 4. Add your numbers to the tables above, linking to your files, and open a pull request. Only results whose RF-DETR box accuracy matches in the photo test are accepted.
 
+## Packing a model for a small download
+
+`python scripts/pack8.py public/models/seg-nano-fp16.onnx` writes a `.pack8` file with each weight stored in 8 bits. `unpack8` in `src/lib/pack8.ts` turns it back into an FP16 `.onnx` in the page, so the model runs as fast as before. It takes about half a second for Seg Nano: run it in a worker, once, and keep the result in Cache Storage. The format is described at the top of the script. Serve the file with Brotli.
+
+The rounding is permanent, so measure the rebuilt model. `--check` also writes it, as `<name>-from8.onnx`. RF-DETR Seg Nano on the ROG Flow X16, with the GPU free, one run each:
+
+| Model | Download | mAP@50:95 | Close up accuracy | Street accuracy | Model only |
+| --- | --- | --- | --- | --- | --- |
+| FP16 | 61.8 MB | 52.66 | 92.4 | 80.8 | 34.1 ms |
+| Packed, with Brotli | 28.1 MB | 52.71 | 93.1 | 80.7 | 35.3 ms |
+
 ## Live preview
 
 Runs one model on your camera with the GPU load and an extra delay on sliders, and shows the lag, real time and jumps as they change. The load's picture goes on people or behind them, so a slow model shows up as an effect that trails behind you. The camera picture never leaves the machine.
