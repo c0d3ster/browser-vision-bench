@@ -11,8 +11,11 @@ export type ModelId =
   | 'sparrow-seg'
   | 'selfie'
 export type Family = 'rfdetr' | 'yolo' | 'sparrow' | 'mediapipe'
-/** `own` is MediaPipe's single file, which already picks its own precision. */
-export type Precision = 'fp16' | 'fp32' | 'own'
+/**
+ * `own` is MediaPipe's single file, which already picks its own precision. `int8` is RF-DETR's own INT8 export: 8-bit
+ * weights and activations in its matrix multiplies, calibrated on 100 COCO images.
+ */
+export type Precision = 'fp16' | 'fp32' | 'int8' | 'own'
 /** `mediapipe` is MediaPipe's own WebGL runtime. The other two are ONNX Runtime. */
 export type Backend = 'webgpu' | 'wasm' | 'mediapipe'
 export type Output = 'boxes' | 'outlines'
@@ -48,7 +51,7 @@ export const MODELS: readonly Model[] = [
   { id: 'selfie', label: 'MediaPipe Selfie', family: 'mediapipe', output: 'outlines', inputSize: 256, license: APACHE, cutoff: 0.2 },
 ]
 
-export const PRECISIONS: readonly Precision[] = ['fp16', 'fp32']
+export const PRECISIONS: readonly Precision[] = ['fp16', 'fp32', 'int8']
 
 export const modelUrl = (id: ModelId, precision: Precision): string =>
   precision === 'own' ? `/models/${id}.tflite` : `/models/${id}-${precision}.onnx`
@@ -56,18 +59,27 @@ export const modelUrl = (id: ModelId, precision: Precision): string =>
 /** Selfie marks pixels only, so it has no boxes to score on COCO. */
 export const hasBoxes = ({ id }: Model): boolean => id !== 'selfie'
 
+/** Only RF-DETR has its own INT8 export. */
+export const hasPrecision = ({ family }: Model, precision: Precision): boolean => precision !== 'int8' || family === 'rfdetr'
+
 /** Every way to run one model with the chosen settings. MediaPipe has only one. */
 export const targetsFor = (model: Model, backend: 'webgpu' | 'wasm', precisions: readonly Precision[]): Target[] => {
   if (model.family === 'mediapipe') return backend === 'webgpu' ? [{ model, precision: 'own', backend: 'mediapipe' }] : []
-  // FP16 gains nothing on the CPU, and the published CPU test used FP32 only.
-  return precisions.filter((precision) => backend === 'webgpu' || precision === 'fp32').map((precision) => ({ model, precision, backend }))
+  // FP16 gains nothing on the CPU, and the published CPU test used FP32 only. INT8 was made for the CPU, so it runs there too.
+  return precisions
+    .filter((precision) => hasPrecision(model, precision) && (backend === 'webgpu' || precision !== 'fp16'))
+    .map((precision) => ({ model, precision, backend }))
 }
 
 /** False when setup.py has not made this model, for example YOLO26 without `--yolo`. */
-export const isReady = async ({ model, precision }: Target): Promise<boolean> => {
+export const isReady = async (target: Target): Promise<boolean> => (await downloadSize(target)) !== null
+
+/** The model file's size in bytes, as a page would download it, or null when setup.py has not made it. */
+export const downloadSize = async ({ model, precision }: Target): Promise<number | null> => {
   const response = await fetch(modelUrl(model.id, precision), { method: 'HEAD' })
   // The dev server answers a missing file with the page's HTML.
-  return response.ok && !response.headers.get('content-type')?.includes('text/html')
+  if (!response.ok || response.headers.get('content-type')?.includes('text/html')) return null
+  return Number(response.headers.get('content-length')) || 0
 }
 
 export const targetLabel = ({ model, precision, backend }: Target): string => {

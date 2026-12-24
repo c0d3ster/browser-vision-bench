@@ -3,8 +3,8 @@ import { categoryName } from './lib/categories'
 import type { Detection } from './lib/decode'
 import { drawMask } from './lib/draw'
 import type { Mask } from './lib/masks'
-import { MODELS, type ModelId, PRECISIONS, type Precision, hasBoxes, isReady, targetLabel, targetsFor } from './models'
-import { type Report, type Row, accuracyMatches, formatMs, publishedFor, publishedMap, toJson, toMarkdown } from './report'
+import { MODELS, type ModelId, PRECISIONS, type Precision, downloadSize, hasBoxes, targetLabel, targetsFor } from './models'
+import { type Report, type Row, accuracyMatches, formatMs, formatSize, publishedFor, publishedMap, toJson, toMarkdown } from './report'
 import { PUBLISHED_SETTINGS, SAMPLE_URL, type SpeedSettings, measureAccuracy, measureSpeed } from './runner'
 import { addChoice, cell, chosen, connectExport, element, isStopped, rememberMachine, showGpu, warn } from './ui'
 import type { GpuInfo } from './worker/messages'
@@ -47,7 +47,7 @@ const renderRows = (): void => {
       const line = document.createElement('tr')
       if (row.error) {
         const message = cell(row.error, 'bad')
-        message.colSpan = 7
+        message.colSpan = 8
         line.append(cell(targetLabel(row)), message)
         return line
       }
@@ -55,6 +55,7 @@ const renderRows = (): void => {
       const matches = accuracyMatches(row)
       line.append(
         cell(targetLabel(row)),
+        cell(formatSize(row.bytes)),
         cell(formatMs(row.speed?.ms)),
         cell(published ? `${published.ms} ms` : ''),
         cell(formatMs(row.speed?.p95)),
@@ -121,7 +122,9 @@ const run = async (settings: SpeedSettings, withAccuracy: boolean): Promise<void
       const progress = onProgress(targetLabel(row))
       progress('loading', 0)
       try {
-        if (!(await isReady(target))) throw new Error('Not set up. See the README.')
+        const bytes = await downloadSize(target)
+        if (bytes === null) throw new Error('Not set up. See the README.')
+        row.bytes = bytes
         if (ui.speed.checked) {
           const { speed, gpu } = await measureSpeed(target, settings, signal, progress)
           row.speed = speed
@@ -163,7 +166,8 @@ const run = async (settings: SpeedSettings, withAccuracy: boolean): Promise<void
 const currentReport = (): Report => ({ ...report, machine: machine.value.trim() })
 
 MODELS.forEach(({ id, label, output }) => addChoice(output === 'boxes' ? ui.models : ui.outlineModels, id, label))
-PRECISIONS.forEach((precision) => addChoice(ui.precisions, precision, precision.toUpperCase()))
+// INT8 needs `setup.py --int8`, so it starts unticked.
+PRECISIONS.forEach((precision) => addChoice(ui.precisions, precision, precision.toUpperCase(), precision !== 'int8'))
 ui.run.addEventListener('click', () => void run(PUBLISHED_SETTINGS, ui.accuracy.checked))
 ui.quick.addEventListener('click', () => void run(QUICK_SETTINGS, false))
 ui.stop.addEventListener('click', () => running?.abort())

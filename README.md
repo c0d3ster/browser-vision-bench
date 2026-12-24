@@ -61,6 +61,14 @@ pip install -r scripts/requirements-yolo.txt
 python scripts/setup.py --yolo
 ```
 
+RF-DETR's own INT8 export is optional too, because each model takes a few minutes to calibrate:
+
+```sh
+python scripts/setup.py --int8
+```
+
+It calibrates on 100 COCO images, held apart from the 500 that are scored, the same way RF-DETR's CPU cookbook does. Tick **INT8** under Precision on the photo test, or pick it on the other pages. Only the RF-DETR models have it.
+
 On a Mac, use `uv pip install` in place of `pip install`, here and under [Development](#development). A venv made by uv has no `pip` of its own, so plain `pip` can install into a different Python.
 
 ## Running it
@@ -316,6 +324,18 @@ The rounding is permanent, so measure the rebuilt model. `--check` also writes i
 | --- | --- | --- | --- | --- | --- |
 | FP16 | 61.8 MB | 52.66 | 92.4 | 80.8 | 34.1 ms |
 | Packed, with Brotli | 28.1 MB | 52.71 | 93.1 | 80.7 | 35.3 ms |
+
+### Compared with RF-DETR's INT8 export
+
+RF-DETR can export INT8 itself (`setup.py --int8`). It does the matrix math in 8 bits and needs calibration images, so it changes the model, not just the download. Packing keeps the FP16 model and only shrinks what is sent. Measured here so far, on a CPU:
+
+| Seg Nano | Download, with Brotli | mAP@50:95 | Measured on |
+| --- | --- | --- | --- |
+| FP16 | 56.4 MB | 52.66 | ROG Flow X16, in the page |
+| Packed, rebuilt as FP16 | 28.1 MB | 52.71 | ROG Flow X16, in the page |
+| INT8 | 27.4 MB | 51.70 | ONNX Runtime in Python, CPU |
+
+Both download at about the same size, but INT8 costs 1.2 mAP on Seg Nano and 0.75 on Nano. In the browser, INT8 Nano scored 51.28 against 51.37 in Python, so the page decodes it correctly. INT8 has not been timed on a real GPU yet: run the photo test with FP16 and INT8 ticked to see whether WebGPU runs it as fast as FP16.
 
 ## Live preview
 
