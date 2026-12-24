@@ -75,7 +75,8 @@ const cutoff = (): number => Number(ui.cutoff.value)
 
 const target = (): Target => {
   const model = MODELS.find(({ id }) => id === ui.model.value) ?? MODELS[0]
-  return targetsFor(model, 'webgpu', [ui.precision.value as Precision])[0]
+  // Only RF-DETR has INT8, so other models fall back to FP16.
+  return targetsFor(model, 'webgpu', [ui.precision.value as Precision])[0] ?? targetsFor(model, 'webgpu', ['fp16'])[0]
 }
 
 const showSteps = (): void => {

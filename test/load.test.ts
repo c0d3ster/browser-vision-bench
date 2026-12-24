@@ -5,7 +5,8 @@ import { createPacer } from '../src/lib/pace'
 import { DEFAULT_LIMITS } from '../src/lib/smooth'
 import { type LiveRow, lagByLoad, liveTestName } from '../src/live/report'
 import type { LoadLevel } from '../src/live/load'
-import { MODELS } from '../src/models'
+import { MODELS, type Model, targetLabel, targetsFor } from '../src/models'
+import { formatSize } from '../src/report'
 import { resultName } from '../src/ui'
 
 describe('GPU load pace', () => {
@@ -72,5 +73,23 @@ describe('result file names', () => {
     const chrome = 'Mozilla/5.0 (Windows NT 10.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.113 Safari/537.36'
     expect(resultName('ROG Flow X16, RTX 4070 Laptop', 'video-test', new Date(2026, 11, 21), chrome)).toBe('2026-12-21-rog-flow-x16-rtx-4070-laptop-chrome159-video-test')
     expect(resultName('', 'photo-test', new Date(2026, 0, 2), chrome)).toBe('2026-01-02-unnamed-chrome159-photo-test')
+  })
+})
+
+describe('INT8', () => {
+  const find = (id: string): Model => MODELS.find((model) => model.id === id) as Model
+
+  it('is offered for RF-DETR models only', () => {
+    expect(targetsFor(find('seg-nano'), 'webgpu', ['fp16', 'int8']).map(({ precision }) => precision)).toEqual(['fp16', 'int8'])
+    expect(targetsFor(find('yolo26n'), 'webgpu', ['fp16', 'int8']).map(({ precision }) => precision)).toEqual(['fp16'])
+  })
+
+  it('runs on the CPU, where FP16 does not', () => {
+    expect(targetsFor(find('nano'), 'wasm', ['fp16', 'fp32', 'int8']).map(({ precision }) => precision)).toEqual(['fp32', 'int8'])
+  })
+
+  it('reads as INT8 in the results', () => {
+    expect(targetLabel({ model: find('nano'), precision: 'int8', backend: 'webgpu' })).toBe('RF-DETR Nano, INT8')
+    expect(formatSize(33_887_089)).toBe('33.9 MB')
   })
 })

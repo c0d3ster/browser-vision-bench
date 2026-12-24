@@ -11,6 +11,8 @@ export type Row = Target & {
   error?: string
   /** The GPU this model's runtime opened. */
   gpu?: GpuInfo
+  /** Size of the model file, uncompressed. */
+  bytes?: number
 }
 
 export type Report = {
@@ -36,6 +38,8 @@ export const accuracyMatches = (row: Row): boolean | null => {
 
 export const formatMs = (value: number | undefined): string => (value === undefined ? '' : `${value < 100 ? value.toFixed(1) : value.toFixed(0)} ms`)
 
+export const formatSize = (bytes: number | undefined): string => (bytes ? `${(bytes / 1e6).toFixed(1)} MB` : '')
+
 export const gpuName = (gpu: GpuInfo | null): string => {
   if (!gpu) return 'None (CPU only)'
   const name = gpu.description || [gpu.vendor, gpu.architecture, gpu.device].filter(Boolean).join(' ')
@@ -53,13 +57,14 @@ const matchLabel = (row: Row): string => {
 
 export const toMarkdown = ({ machine, settings, rows, wasHidden }: Report): string => {
   const header = [
-    '| Model | Speed | Published (base M3) | 95th percentile | Model only | mAP@50:95 | Published | Match |',
-    '| --- | --- | --- | --- | --- | --- | --- | --- |',
+    '| Model | Download | Speed | Published (base M3) | 95th percentile | Model only | mAP@50:95 | Published | Match |',
+    '| --- | --- | --- | --- | --- | --- | --- | --- | --- |',
   ]
   const lines = rows.map((row) => {
     const published = publishedFor(row)
     const cells = [
       targetLabel(row),
+      formatSize(row.bytes),
       row.error ? `failed: ${row.error}` : formatMs(row.speed?.ms),
       published ? `${published.ms} ms` : '',
       formatMs(row.speed?.p95),
@@ -76,7 +81,7 @@ export const toMarkdown = ({ machine, settings, rows, wasHidden }: Report): stri
     ...lines,
     '',
     `Machine: ${machine || 'not named'}. GPU: ${gpuNames(rows)}. Browser: ${navigator.userAgent}. ${RUNTIMES}.`,
-    `Speed: median of ${sessions} fresh session${sessions === 1 ? '' : 's'}, ${warmup} warmup and ${runs} timed runs each, from decoded 720x1280 photo to finished boxes or outlines. Model only leaves out resizing and decoding, except for MediaPipe, which resizes inside its own call.`,
+    `Speed: median of ${sessions} fresh session${sessions === 1 ? '' : 's'}, ${warmup} warmup and ${runs} timed runs each, from decoded 720x1280 photo to finished boxes or outlines. Model only leaves out resizing and decoding, except for MediaPipe, which resizes inside its own call. Download is the uncompressed model file.`,
     ...(wasHidden ? ['The tab was hidden during this run, so the speeds may be too slow.'] : []),
   ].join('\n')
 }

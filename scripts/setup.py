@@ -4,6 +4,7 @@
   python scripts/setup.py --models nano   # one model
   python scripts/setup.py --skip-coco     # no 500 image accuracy data
   python scripts/setup.py --skip-clips    # no test videos
+  python scripts/setup.py --int8          # add RF-DETR's own INT8 export, calibrated on 100 COCO images
   python scripts/setup.py --yolo          # add YOLO26, after: pip install -r scripts/requirements-yolo.txt
 
 Writes to public/models and public/data, which git ignores.
@@ -99,6 +100,50 @@ def export_model(name: str) -> None:
     print(f'{name}: exported')
 
 
+#: Matches RF-DETR's CPU cookbook (docs/cookbooks/export-cpu.ipynb): 100 calibration images drawn with seed 1, kept
+#: apart from the 500 scored images drawn with seed 0, so the INT8 scores compare with their published ones.
+COCO_SEED, N_EVAL, N_CALIB = 0, 500, 100
+
+
+def prepare_calibration() -> Path:
+    """Copy the INT8 calibration images into a folder of their own, and return it."""
+    out = CACHE_DIR / 'calibration'
+    if len(list(out.glob('*.jpg'))) == N_CALIB:
+        return out
+    from rfdetr.export._benchmark import fetch_coco_val2017
+
+    scored = set(fetch_coco_val2017(CACHE_DIR / 'coco', n_images=N_EVAL, seed=COCO_SEED).image_ids)
+    pool = fetch_coco_val2017(CACHE_DIR / 'coco', n_images=N_EVAL + N_CALIB, seed=COCO_SEED + 1)
+    chosen = [image_id for image_id in pool.image_ids if image_id not in scored][:N_CALIB]
+    if len(chosen) != N_CALIB:
+        raise RuntimeError('Not enough COCO images left over to calibrate on')
+    # A fresh folder: the exporter reads every image in it, so a stray file would join the calibration set.
+    shutil.rmtree(out, ignore_errors=True)
+    out.mkdir(parents=True)
+    for image_id in chosen:
+        shutil.copy(pool.images_dir / f'{image_id:012d}.jpg', out)
+    return out
+
+
+def export_int8(name: str) -> None:
+    """RF-DETR's own static INT8 export, with the settings its docs measure."""
+    target = MODELS_DIR / f'{name}-int8.onnx'
+    if target.exists():
+        print(f'{name}: INT8 already exported')
+        return
+    import rfdetr
+
+    calibration = prepare_calibration()
+    work = CACHE_DIR / f'export-{name}-int8'
+    shutil.rmtree(work, ignore_errors=True)
+    model = getattr(rfdetr, RFDETR_CLASSES[name])()
+    model.export(format='onnx', output_dir=str(work), quantization='int8', calibration_data=str(calibration), verbose=False)
+    MODELS_DIR.mkdir(parents=True, exist_ok=True)
+    shutil.move(str(next(work.glob('*_int8.onnx'))), target)
+    shutil.rmtree(work)
+    print(f'{name}: INT8 exported')
+
+
 def prepare_coco() -> None:
     """Copy the 500 COCO images RF-DETR's cookbooks score (seed 0), with their boxes in one small file."""
     out = DATA_DIR / 'coco500'
@@ -108,7 +153,7 @@ def prepare_coco() -> None:
     from rfdetr.export._benchmark import fetch_coco_val2017
 
     print('coco500: downloading COCO annotations (about 240 MB) and 500 images')
-    subset = fetch_coco_val2017(CACHE_DIR / 'coco', n_images=500, seed=0)
+    subset = fetch_coco_val2017(CACHE_DIR / 'coco', n_images=N_EVAL, seed=COCO_SEED)
     annotations = json.loads(subset.annotations_path.read_text(encoding='utf-8'))
     ids = set(subset.image_ids)
     images = [image for image in annotations['images'] if image['id'] in ids]
@@ -139,6 +184,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--models', nargs='+', choices=ALL_MODELS)
     parser.add_argument('--yolo', action='store_true', help='add YOLO26 (AGPL-3.0 or paid)')
+    parser.add_argument('--int8', action='store_true', help="add RF-DETR's own INT8 export of its models")
     parser.add_argument('--skip-coco', action='store_true')
     parser.add_argument('--skip-clips', action='store_true')
     args = parser.parse_args()
@@ -146,6 +192,8 @@ def main() -> None:
     prepare_sample()
     for name in names:
         export_model(name)
+        if args.int8 and name in RFDETR_CLASSES:
+            export_int8(name)
     if not args.skip_coco:
         prepare_coco()
     if not args.skip_clips:
