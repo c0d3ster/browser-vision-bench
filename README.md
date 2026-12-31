@@ -327,7 +327,7 @@ The rounding is permanent, so measure the rebuilt model. `--check` also writes i
 
 ### Compared with RF-DETR's INT8 export
 
-RF-DETR can export INT8 itself (`setup.py --int8`). It does the matrix math in 8 bits and needs calibration images, so it changes the model, not just the download. Packing keeps the FP16 model and only shrinks what is sent. Measured here so far, on a CPU:
+RF-DETR can export INT8 itself (`setup.py --int8`). It does the matrix math in 8 bits and needs calibration images, so it changes the model, not just the download. Packing keeps the FP16 model and only shrinks what is sent. Size and accuracy:
 
 | Seg Nano | Download, with Brotli | mAP@50:95 | Measured on |
 | --- | --- | --- | --- |
@@ -335,7 +335,22 @@ RF-DETR can export INT8 itself (`setup.py --int8`). It does the matrix math in 8
 | Packed, rebuilt as FP16 | 28.1 MB | 52.71 | ROG Flow X16, in the page |
 | INT8 | 27.4 MB | 51.70 | ONNX Runtime in Python, CPU |
 
-Both download at about the same size, but INT8 costs 1.2 mAP on Seg Nano and 0.75 on Nano. In the browser, INT8 Nano scored 51.28 against 51.37 in Python, so the page decodes it correctly. INT8 has not been timed on a real GPU yet: run the photo test with FP16 and INT8 ticked to see whether WebGPU runs it as fast as FP16.
+Both download at about the same size, but INT8 costs 1.2 mAP on Seg Nano and 0.75 on Nano. In the browser, INT8 Nano scored 51.28 against 51.37 in Python, so the page decodes it correctly.
+
+#### Speed on WebGPU
+
+MacBook Pro 16" M2 Max, Chrome 159, on AC power. Each cell is the photo test's speed, then mAP@50:95.
+
+| Model | Nano | Seg Nano |
+| --- | --- | --- |
+| [FP16](results/2026-12-31-macbook-pro-16-m2-max-chrome159-photo-test.json) | 20.3 ms, 51.99 | 27.8 ms, 52.62 |
+| [Packed, rebuilt as FP16](results/2026-12-31-macbook-pro-16-m2-max-pack8-chrome159-photo-test.json) | 20.4 ms, 52.07 | 27.7 ms, 53.00 |
+| [INT8](results/2026-12-31-macbook-pro-16-m2-max-chrome159-photo-test.json) | 149 ms, 51.24 | 210 ms, 51.90 |
+| [INT8, ONNX Runtime Web 1.33.0-dev.20261112](results/2026-12-31-macbook-pro-16-m2-max-ort-1-33-dev-chrome159-photo-test.json) | 28.4 ms, 51.05 | 39.6 ms, 52.14 |
+
+INT8 is slow because ONNX Runtime Web 1.31.1 cannot run `QuantizeLinear` on WebGPU. Those steps run on the CPU, so Nano copies data from the GPU to the CPU 143 times a frame, against 2 for FP16. [Removing them](results/2026-12-31-macbook-pro-16-m2-max-int8-weights-only-chrome159-photo-test.json) and keeping the 8-bit weights took Nano from 152 to 22.4 ms.
+
+[onnxruntime #33683](https://github.com/microsoft/onnxruntime/pull/33683) adds the missing step. In the preview build that has it, INT8 is still about 1.3 times slower than FP16, so measure again when it is released. INT8 has not been timed on another GPU yet.
 
 ## Live preview
 

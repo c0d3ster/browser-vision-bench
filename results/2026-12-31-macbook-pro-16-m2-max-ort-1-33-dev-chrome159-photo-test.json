@@ -1,0 +1,339 @@
+{
+  "hardware": {
+    "model": "MacBook Pro 16-inch (2023, Mac14,6), Apple M2 Max",
+    "gpuCores": 38,
+    "memoryGB": 64,
+    "os": "macOS 15.5",
+    "browser": "Google Chrome 159.0.8154.113 (arm64)",
+    "power": "AC"
+  },
+  "note": "Ran with a preview build of ONNX Runtime Web. The page writes a fixed runtime version, so it was corrected by hand.",
+  "machine": "MacBook Pro 16 M2 Max",
+  "settings": {
+    "warmup": 20,
+    "runs": 100,
+    "sessions": 3
+  },
+  "rows": [
+    {
+      "model": {
+        "id": "nano",
+        "label": "RF-DETR Nano",
+        "family": "rfdetr",
+        "output": "boxes",
+        "inputSize": 384,
+        "license": "Apache 2.0",
+        "cutoff": 0.4
+      },
+      "precision": "fp16",
+      "backend": "webgpu",
+      "bytes": 54225379,
+      "speed": {
+        "ms": 21.53749990463257,
+        "p95": 22.17450008392334,
+        "modelMs": 20,
+        "preprocessMs": 1.4950001239776611,
+        "decodeMs": 0.039999961853027344,
+        "sessionMs": [
+          22.022499799728394,
+          21.53749990463257,
+          21.475000143051147
+        ],
+        "pass": {
+          "detections": [
+            {
+              "box": [
+                63.80859375,
+                247.5,
+                643.88671875,
+                931.875
+              ],
+              "score": 0.8679338421303608,
+              "classId": 18,
+              "query": 0
+            },
+            {
+              "box": [
+                0.52734375,
+                357.1875,
+                652.32421875,
+                1261.5625
+              ],
+              "score": 0.6048658212215559,
+              "classId": 1,
+              "query": 5
+            },
+            {
+              "box": [
+                623.64990234375,
+                723.49609375,
+                698.92822265625,
+                787.75390625
+              ],
+              "score": 0.5292633933665886,
+              "classId": 3,
+              "query": 1
+            }
+          ],
+          "preprocessMs": 1.690000057220459,
+          "modelMs": 20.34000015258789,
+          "decodeMs": 0.04499959945678711,
+          "totalMs": 22.074999809265137
+        }
+      },
+      "gpu": {
+        "vendor": "apple",
+        "architecture": "metal-3",
+        "device": "",
+        "description": "",
+        "isFallback": false,
+        "hasF16": true
+      },
+      "accuracy": {
+        "map": 51.98423572782198,
+        "map50": 69.53359637237627
+      }
+    },
+    {
+      "model": {
+        "id": "nano",
+        "label": "RF-DETR Nano",
+        "family": "rfdetr",
+        "output": "boxes",
+        "inputSize": 384,
+        "license": "Apache 2.0",
+        "cutoff": 0.4
+      },
+      "precision": "int8",
+      "backend": "webgpu",
+      "bytes": 33888294,
+      "speed": {
+        "ms": 28.40750002861023,
+        "p95": 28.96900005340576,
+        "modelMs": 26.827500104904175,
+        "preprocessMs": 1.5375001430511475,
+        "decodeMs": 0.034999847412109375,
+        "sessionMs": [
+          28.4375,
+          28.382500171661377,
+          28.40750002861023
+        ],
+        "pass": {
+          "detections": [
+            {
+              "box": [
+                63.01489591598511,
+                246.22024536132812,
+                643.3776354789734,
+                921.7985534667969
+              ],
+              "score": 0.8728167778185352,
+              "classId": 18,
+              "query": 0
+            },
+            {
+              "box": [
+                0.012810230255126953,
+                349.22908782958984,
+                646.1861443519592,
+                1257.0015335083008
+              ],
+              "score": 0.6154260287212371,
+              "classId": 1,
+              "query": 6
+            },
+            {
+              "box": [
+                3.776271343231201,
+                357.31475830078125,
+                485.1098370552063,
+                1264.2985534667969
+              ],
+              "score": 0.5055624335873896,
+              "classId": 1,
+              "query": 1
+            }
+          ],
+          "preprocessMs": 1.5300002098083496,
+          "modelMs": 26.994999885559082,
+          "decodeMs": 0.029999732971191406,
+          "totalMs": 28.554999828338623
+        }
+      },
+      "gpu": {
+        "vendor": "apple",
+        "architecture": "metal-3",
+        "device": "",
+        "description": "",
+        "isFallback": false,
+        "hasF16": true
+      },
+      "accuracy": {
+        "map": 51.053209945933965,
+        "map50": 68.60563298104286
+      }
+    },
+    {
+      "model": {
+        "id": "seg-nano",
+        "label": "RF-DETR Seg Nano",
+        "family": "rfdetr",
+        "output": "outlines",
+        "inputSize": 312,
+        "license": "Apache 2.0",
+        "cutoff": 0.3
+      },
+      "precision": "fp16",
+      "backend": "webgpu",
+      "bytes": 61783682,
+      "speed": {
+        "ms": 29.367499828338623,
+        "p95": 29.865000247955322,
+        "modelMs": 28.269999980926514,
+        "preprocessMs": 1.1024999618530273,
+        "decodeMs": 0.02500009536743164,
+        "sessionMs": [
+          29.269999980926514,
+          29.367499828338623,
+          29.53000020980835
+        ],
+        "pass": {
+          "detections": [
+            {
+              "box": [
+                69.9609375,
+                250.9375,
+                634.21875,
+                930.9375
+              ],
+              "score": 0.953621794005189,
+              "classId": 18,
+              "query": 0
+            },
+            {
+              "box": [
+                1.40625,
+                670.3125,
+                446.484375,
+                1272.1875
+              ],
+              "score": 0.7498206999089312,
+              "classId": 27,
+              "query": 6
+            },
+            {
+              "box": [
+                623.51806640625,
+                721.7578125,
+                700.46630859375,
+                785.7421875
+              ],
+              "score": 0.6740504840647448,
+              "classId": 3,
+              "query": 1
+            }
+          ],
+          "preprocessMs": 1.1399998664855957,
+          "modelMs": 28.34499979019165,
+          "decodeMs": 0.02500009536743164,
+          "totalMs": 29.509999752044678
+        }
+      },
+      "gpu": {
+        "vendor": "apple",
+        "architecture": "metal-3",
+        "device": "",
+        "description": "",
+        "isFallback": false,
+        "hasF16": true
+      },
+      "accuracy": {
+        "map": 52.6569808447239,
+        "map50": 71.36251406305615
+      }
+    },
+    {
+      "model": {
+        "id": "seg-nano",
+        "label": "RF-DETR Seg Nano",
+        "family": "rfdetr",
+        "output": "outlines",
+        "inputSize": 312,
+        "license": "Apache 2.0",
+        "cutoff": 0.3
+      },
+      "precision": "int8",
+      "backend": "webgpu",
+      "bytes": 37537110,
+      "speed": {
+        "ms": 39.58749985694885,
+        "p95": 40.178499770164485,
+        "modelMs": 38.47749996185303,
+        "preprocessMs": 1.059999942779541,
+        "decodeMs": 0.02500009536743164,
+        "sessionMs": [
+          39.56000018119812,
+          39.58749985694885,
+          39.6175000667572
+        ],
+        "pass": {
+          "detections": [
+            {
+              "box": [
+                75.53690671920776,
+                246.68376922607422,
+                637.3847651481628,
+                918.8391494750977
+              ],
+              "score": 0.9507893334657486,
+              "classId": 18,
+              "query": 0
+            },
+            {
+              "box": [
+                0,
+                666.5046501159668,
+                448.2101082801819,
+                1255.7242012023926
+              ],
+              "score": 0.7591661257714115,
+              "classId": 27,
+              "query": 20
+            },
+            {
+              "box": [
+                624.6756595373154,
+                723.7419819831848,
+                700.3301006555557,
+                785.2921366691589
+              ],
+              "score": 0.6180045701714051,
+              "classId": 3,
+              "query": 1
+            }
+          ],
+          "preprocessMs": 1.0350003242492676,
+          "modelMs": 38.72499990463257,
+          "decodeMs": 0.019999980926513672,
+          "totalMs": 39.78000020980835
+        }
+      },
+      "gpu": {
+        "vendor": "apple",
+        "architecture": "metal-3",
+        "device": "",
+        "description": "",
+        "isFallback": false,
+        "hasF16": true
+      },
+      "accuracy": {
+        "map": 52.13817551073393,
+        "map50": 71.12891216548411
+      }
+    }
+  ],
+  "wasHidden": false,
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+  "runtime": "onnxruntime-web 1.33.0-dev.20261112-74f861c52, MediaPipe tasks-vision 1.5.0",
+  "date": "2026-12-31T18:28:39.196Z"
+}
