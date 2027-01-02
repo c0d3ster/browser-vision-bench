@@ -1,0 +1,489 @@
+{
+  "hardware": {
+    "model": "ASUS ROG Flow X16 GV601VI, Intel Core i9-13900H",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 8 GB (driver 621.47)",
+    "memoryGB": 32,
+    "os": "Windows 11 Pro 10.0.26300",
+    "browser": "Google Chrome 159.0.8154.113 (x64), clean profile",
+    "power": "AC",
+    "screen": "Laptop screen, 2560x1600, with one external monitor connected"
+  },
+  "note": "Rows with a variant ran the model rebuilt from its .pack8 file. The page saved them as fp32, because it has no pack8 choice; the label was corrected by hand.",
+  "machine": "ROG Flow X16 RTX 4070 Laptop",
+  "settings": {
+    "warmup": 20,
+    "runs": 100,
+    "sessions": 3
+  },
+  "rows": [
+    {
+      "model": {
+        "id": "nano",
+        "label": "RF-DETR Nano",
+        "family": "rfdetr",
+        "output": "boxes",
+        "inputSize": 384,
+        "license": "Apache 2.0",
+        "cutoff": 0.4
+      },
+      "precision": "fp16",
+      "backend": "webgpu",
+      "bytes": 54225666,
+      "speed": {
+        "ms": 25.45999999999185,
+        "p95": 29.988999999981022,
+        "modelMs": 22.339999999996508,
+        "preprocessMs": 2.9425000000046566,
+        "decodeMs": 0.09000000002561137,
+        "sessionMs": [
+          25.45999999999185,
+          26.42249999998603,
+          24.832499999989523
+        ],
+        "pass": {
+          "detections": [
+            {
+              "box": [
+                63.10546875,
+                248.125,
+                643.88671875,
+                933.125
+              ],
+              "score": 0.8688267762381844,
+              "classId": 18,
+              "query": 0
+            },
+            {
+              "box": [
+                0.87890625,
+                357.8125,
+                651.26953125,
+                1262.1875
+              ],
+              "score": 0.6113819732941511,
+              "classId": 1,
+              "query": 5
+            },
+            {
+              "box": [
+                623.60595703125,
+                723.3984375,
+                698.97216796875,
+                787.8515625
+              ],
+              "score": 0.523420348936324,
+              "classId": 3,
+              "query": 1
+            }
+          ],
+          "preprocessMs": 2.970000000030268,
+          "modelMs": 24.26500000001397,
+          "decodeMs": 0.06499999994412065,
+          "totalMs": 27.29999999998836
+        }
+      },
+      "gpu": {
+        "vendor": "nvidia",
+        "architecture": "lovelace",
+        "device": "",
+        "description": "",
+        "isFallback": false,
+        "hasF16": true
+      },
+      "accuracy": {
+        "map": 51.995155247207826,
+        "map50": 69.40664579486231
+      }
+    },
+    {
+      "model": {
+        "id": "nano",
+        "label": "RF-DETR Nano",
+        "family": "rfdetr",
+        "output": "boxes",
+        "inputSize": 384,
+        "license": "Apache 2.0",
+        "cutoff": 0.4
+      },
+      "precision": "fp16",
+      "backend": "webgpu",
+      "bytes": 54225666,
+      "speed": {
+        "ms": 26.010000000009313,
+        "p95": 30.427999999985328,
+        "modelMs": 22.899999999965075,
+        "preprocessMs": 2.8975000000209548,
+        "decodeMs": 0.09000000002561137,
+        "sessionMs": [
+          26.010000000009313,
+          25.60250000000815,
+          26.035000000003492
+        ],
+        "pass": {
+          "detections": [
+            {
+              "box": [
+                64.3359375,
+                247.8125,
+                644.765625,
+                931.5625
+              ],
+              "score": 0.8647679192064821,
+              "classId": 18,
+              "query": 0
+            },
+            {
+              "box": [
+                0,
+                356.875,
+                649.3359375,
+                1261.875
+              ],
+              "score": 0.6020615889267098,
+              "classId": 1,
+              "query": 5
+            },
+            {
+              "box": [
+                623.408203125,
+                723.49609375,
+                698.466796875,
+                787.75390625
+              ],
+              "score": 0.5370413867561842,
+              "classId": 3,
+              "query": 1
+            }
+          ],
+          "preprocessMs": 2.8199999999487773,
+          "modelMs": 19.145000000018626,
+          "decodeMs": 0.0650000000023283,
+          "totalMs": 22.029999999969732
+        }
+      },
+      "gpu": {
+        "vendor": "nvidia",
+        "architecture": "lovelace",
+        "device": "",
+        "description": "",
+        "isFallback": false,
+        "hasF16": true
+      },
+      "accuracy": {
+        "map": 51.921717424020656,
+        "map50": 69.29058838799548
+      },
+      "variant": "pack8, rebuilt as FP16"
+    },
+    {
+      "model": {
+        "id": "nano",
+        "label": "RF-DETR Nano",
+        "family": "rfdetr",
+        "output": "boxes",
+        "inputSize": 384,
+        "license": "Apache 2.0",
+        "cutoff": 0.4
+      },
+      "precision": "int8",
+      "backend": "webgpu",
+      "bytes": 33891328,
+      "speed": {
+        "ms": 657.7474999999395,
+        "p95": 677.7532500000437,
+        "modelMs": 654.7775000000256,
+        "preprocessMs": 2.8800000000046566,
+        "decodeMs": 0.06500000006053597,
+        "sessionMs": [
+          644.3399999999965,
+          660.5400000000373,
+          657.7474999999395
+        ],
+        "pass": {
+          "detections": [
+            {
+              "box": [
+                73.60451459884644,
+                246.05518341064453,
+                649.7779870033264,
+                933.366813659668
+              ],
+              "score": 0.9379353342696055,
+              "classId": 18,
+              "query": 2
+            },
+            {
+              "box": [
+                624.716126024723,
+                724.4446516036987,
+                699.6146616339684,
+                786.9875383377075
+              ],
+              "score": 0.5180255699956359,
+              "classId": 3,
+              "query": 0
+            }
+          ],
+          "preprocessMs": 2.8549999999813735,
+          "modelMs": 647.6949999999488,
+          "decodeMs": 0.060000000055879354,
+          "totalMs": 650.609999999986
+        }
+      },
+      "gpu": {
+        "vendor": "nvidia",
+        "architecture": "lovelace",
+        "device": "",
+        "description": "",
+        "isFallback": false,
+        "hasF16": true
+      },
+      "accuracy": {
+        "map": 50.870523606915874,
+        "map50": 68.57621427826977
+      }
+    },
+    {
+      "model": {
+        "id": "seg-nano",
+        "label": "RF-DETR Seg Nano",
+        "family": "rfdetr",
+        "output": "outlines",
+        "inputSize": 312,
+        "license": "Apache 2.0",
+        "cutoff": 0.3
+      },
+      "precision": "fp16",
+      "backend": "webgpu",
+      "bytes": 61783588,
+      "speed": {
+        "ms": 34.99750000005588,
+        "p95": 40.612249999976484,
+        "modelMs": 33,
+        "preprocessMs": 1.875,
+        "decodeMs": 0.04999999998835847,
+        "sessionMs": [
+          34.940000000060536,
+          35.09250000002794,
+          34.99750000005588
+        ],
+        "pass": {
+          "detections": [
+            {
+              "box": [
+                70.3125,
+                250.9375,
+                635.625,
+                932.8125
+              ],
+              "score": 0.9489172630429474,
+              "classId": 18,
+              "query": 0
+            },
+            {
+              "box": [
+                1.93359375,
+                676.5625,
+                444.90234375,
+                1272.1875
+              ],
+              "score": 0.7969253718105298,
+              "classId": 27,
+              "query": 10
+            },
+            {
+              "box": [
+                623.7158203125,
+                721.81640625,
+                700.2685546875,
+                785.68359375
+              ],
+              "score": 0.6714705667356973,
+              "classId": 3,
+              "query": 1
+            }
+          ],
+          "preprocessMs": 1.9450000000651926,
+          "modelMs": 33.95999999996275,
+          "decodeMs": 0.0400000000372529,
+          "totalMs": 35.94500000006519
+        }
+      },
+      "gpu": {
+        "vendor": "nvidia",
+        "architecture": "lovelace",
+        "device": "",
+        "description": "",
+        "isFallback": false,
+        "hasF16": true
+      },
+      "accuracy": {
+        "map": 52.660074432569594,
+        "map50": 71.2219897087755
+      }
+    },
+    {
+      "model": {
+        "id": "seg-nano",
+        "label": "RF-DETR Seg Nano",
+        "family": "rfdetr",
+        "output": "outlines",
+        "inputSize": 312,
+        "license": "Apache 2.0",
+        "cutoff": 0.3
+      },
+      "precision": "fp16",
+      "backend": "webgpu",
+      "bytes": 61783588,
+      "speed": {
+        "ms": 35.21000000007916,
+        "p95": 40.48400000019465,
+        "modelMs": 33.20000000006985,
+        "preprocessMs": 1.8850000000093132,
+        "decodeMs": 0.04500000015832484,
+        "sessionMs": [
+          35.21000000007916,
+          34.375,
+          36.877500000060536
+        ],
+        "pass": {
+          "detections": [
+            {
+              "box": [
+                70.6640625,
+                251.5625,
+                634.5703125,
+                932.1875
+              ],
+              "score": 0.9460011610004747,
+              "classId": 18,
+              "query": 0
+            },
+            {
+              "box": [
+                0.703125,
+                674.21875,
+                444.375,
+                1273.28125
+              ],
+              "score": 0.7969253718105298,
+              "classId": 27,
+              "query": 6
+            },
+            {
+              "box": [
+                624.3310546875,
+                722.87109375,
+                700.3564453125,
+                785.87890625
+              ],
+              "score": 0.658417500561683,
+              "classId": 3,
+              "query": 1
+            }
+          ],
+          "preprocessMs": 1.8549999999813735,
+          "modelMs": 36.92999999993481,
+          "decodeMs": 0.0800000000745058,
+          "totalMs": 38.86499999999069
+        }
+      },
+      "gpu": {
+        "vendor": "nvidia",
+        "architecture": "lovelace",
+        "device": "",
+        "description": "",
+        "isFallback": false,
+        "hasF16": true
+      },
+      "accuracy": {
+        "map": 52.71074452589666,
+        "map50": 71.09316752603486
+      },
+      "variant": "pack8, rebuilt as FP16"
+    },
+    {
+      "model": {
+        "id": "seg-nano",
+        "label": "RF-DETR Seg Nano",
+        "family": "rfdetr",
+        "output": "outlines",
+        "inputSize": 312,
+        "license": "Apache 2.0",
+        "cutoff": 0.3
+      },
+      "precision": "int8",
+      "backend": "webgpu",
+      "bytes": 37539829,
+      "speed": {
+        "ms": 867.7175000001444,
+        "p95": 889.9855000000564,
+        "modelMs": 865.7700000000186,
+        "preprocessMs": 1.9174999999813735,
+        "decodeMs": 0.07999999984167516,
+        "sessionMs": [
+          870.2900000000373,
+          867.7175000001444,
+          867.0799999999581
+        ],
+        "pass": {
+          "detections": [
+            {
+              "box": [
+                73.97601127624512,
+                247.59044647216797,
+                638.9938116073608,
+                914.3416213989258
+              ],
+              "score": 0.954178924787546,
+              "classId": 18,
+              "query": 0
+            },
+            {
+              "box": [
+                1.2024879455566406,
+                676.4454078674316,
+                446.84494972229004,
+                1262.753963470459
+              ],
+              "score": 0.7809681141176107,
+              "classId": 27,
+              "query": 23
+            },
+            {
+              "box": [
+                624.8843997716904,
+                722.7722644805908,
+                700.4770427942276,
+                785.196943283081
+              ],
+              "score": 0.6502865171218609,
+              "classId": 3,
+              "query": 1
+            }
+          ],
+          "preprocessMs": 1.915000000037253,
+          "modelMs": 864.3100000000559,
+          "decodeMs": 0.0400000000372529,
+          "totalMs": 866.2650000001304
+        }
+      },
+      "gpu": {
+        "vendor": "nvidia",
+        "architecture": "lovelace",
+        "device": "",
+        "description": "",
+        "isFallback": false,
+        "hasF16": true
+      },
+      "accuracy": {
+        "map": 51.920505584775114,
+        "map50": 70.85153640546261
+      }
+    }
+  ],
+  "wasHidden": false,
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+  "runtime": "onnxruntime-web 1.31.1, MediaPipe tasks-vision 1.5.0",
+  "date": "2027-01-02T17:57:41.306Z"
+}

@@ -348,9 +348,18 @@ MacBook Pro 16" M2 Max, Chrome 159, on AC power. Each cell is the photo test's s
 | [INT8](results/2026-12-31-macbook-pro-16-m2-max-chrome159-photo-test.json) | 149 ms, 51.24 | 210 ms, 51.90 |
 | [INT8, ONNX Runtime Web 1.33.0-dev.20261112](results/2026-12-31-macbook-pro-16-m2-max-ort-1-33-dev-chrome159-photo-test.json) | 28.4 ms, 51.05 | 39.6 ms, 52.14 |
 
-INT8 is slow because ONNX Runtime Web 1.31.1 cannot run `QuantizeLinear` on WebGPU. Those steps run on the CPU, so Nano copies data from the GPU to the CPU 143 times a frame, against 2 for FP16. [Removing them](results/2026-12-31-macbook-pro-16-m2-max-int8-weights-only-chrome159-photo-test.json) and keeping the 8-bit weights took Nano from 152 to 22.4 ms.
+ROG Flow X16, RTX 4070 Laptop, Chrome 159, on AC power:
 
-[onnxruntime #33683](https://github.com/microsoft/onnxruntime/pull/33683) adds the missing step. In the preview build that has it, INT8 is still about 1.3 times slower than FP16, so measure again when it is released. INT8 has not been timed on another GPU yet.
+| Model | Nano | Seg Nano |
+| --- | --- | --- |
+| [FP16](results/2027-01-02-rog-flow-x16-rtx-4070-laptop-chrome159-photo-test.json) | 25.5 ms, 52.00 | 35.0 ms, 52.66 |
+| [Packed, rebuilt as FP16](results/2027-01-02-rog-flow-x16-rtx-4070-laptop-chrome159-photo-test.json) | 26.0 ms, 51.92 | 35.2 ms, 52.71 |
+| [INT8](results/2027-01-02-rog-flow-x16-rtx-4070-laptop-chrome159-photo-test.json) | 658 ms, 50.87 | 868 ms, 51.92 |
+| [INT8, ONNX Runtime Web 1.33.0-dev.20261112](results/2027-01-02-rog-flow-x16-rtx-4070-laptop-ort-1-33-dev-chrome159-photo-test.json) | 70.5 ms, 50.96 | 75.0 ms, 51.85 |
+
+INT8 is slow because ONNX Runtime Web 1.31.1 cannot run `QuantizeLinear` on WebGPU. Those steps run on the CPU, so on the M2 Max Nano copies data from the GPU to the CPU 143 times a frame, against 2 for FP16. [Removing them](results/2026-12-31-macbook-pro-16-m2-max-int8-weights-only-chrome159-photo-test.json) and keeping the 8-bit weights took Nano from 152 to 22.4 ms.
+
+[onnxruntime #33683](https://github.com/microsoft/onnxruntime/pull/33683) adds the missing step. In the preview build that has it, INT8 still takes about 1.3 times as long as FP16 on the M2 Max. On the RTX 4070 laptop it takes 2.1 to 2.8 times as long as FP16 on 1.31.1, since FP16 was not timed on the preview build there. Measure again when it is released.
 
 ## Live preview
 
